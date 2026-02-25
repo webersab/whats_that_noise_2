@@ -752,8 +752,9 @@ elif st.session_state.page == 12:
     key_9 = "reason_9"
     key_10 = "reason_10"
     key_free_text = "reason_free_text"
+    key_ambiguity = 'ambiguity'
 
-    keys_list = [key_1, key_2, key_3, key_4, key_5, key_6, key_7, key_8, key_9, key_10, key_free_text]
+    keys_list = [key_1, key_2, key_3, key_4, key_5, key_6, key_7, key_8, key_9, key_10, key_free_text, key_ambiguity]
 
     # initialize response if it doesn't exist
     if text_id not in st.session_state["survey"]["responses"]:
@@ -795,7 +796,18 @@ elif st.session_state.page == 12:
 
     safe_radio("The text misses information that would clarify which emotion is correct.",key_3)
 
-    st.markdown("**Explain the reason for disagreement here**")
+    # Render the radio buttons for each question
+    st.session_state["survey"]["responses"][text_id][key_ambiguity] = st.radio(
+        label="How ambiguous is the text? 1 means not ambiguous at all and 5 means very ambiguous.",
+        options=list(range(1, 6)),  # Options from 1 to 5
+        index=(
+            st.session_state["survey"]["responses"][text_id][key_ambiguity] - 1
+            if st.session_state["survey"]["responses"][text_id][key_ambiguity] else None
+        ),
+        horizontal=True  # Display options horizontally
+    )
+
+    st.markdown("**Explain the reason for the disagreement between the two labels here**")
 
     st.text_area(
     "Your answer:",
