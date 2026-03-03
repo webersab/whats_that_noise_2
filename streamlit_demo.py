@@ -14,6 +14,8 @@ from datetime import datetime
 import random
 import re
 
+# scp streamlit_demo.py ba6jg5@141.13.235.94:/home/ba6jg5
+
 # Set up the Streamlit page configuration
 st.set_page_config(page_title="Disagreement in Emotion Annotation", layout="centered", initial_sidebar_state="collapsed")
 
@@ -653,7 +655,8 @@ elif st.session_state.page == 11:
                  You will first see a text
                     describing an event that occurred in the life of the text's author. Don’t be surprised if
                     the text is not perfectly grammatical, or if you find that some words are missing.
-                    You will then see two possible emotional interpretations of the text given to us by two different annotators. You will be asked to assess why an annotator might have chosen one emotion label over the other. """, unsafe_allow_html=True)
+                    You will then see two possible emotional interpretations of the text given to us by two different annotators. You will be asked to assess why an annotator might have chosen one emotion label over the other. 
+                You will annotate 5 texts in this manner.""", unsafe_allow_html=True)
     if st.button(ui_texts['buttons']['next']):
         st.session_state.page += 1
         st.rerun()
@@ -693,7 +696,7 @@ elif st.session_state.page == 12:
     </style>
     """, unsafe_allow_html=True)
 
-    st.markdown(f"""You will now see a different event:""", unsafe_allow_html=True)
+    st.markdown(f"""You will now see a text describing an event:""", unsafe_allow_html=True)
 
     st.markdown(f"""
     <div class="intro-box">
@@ -701,44 +704,10 @@ elif st.session_state.page == 12:
     {st.session_state.posts[counter]['hidden_emo_text']}
     </div>
     <br>
+    Possible answer options are anger, boredom, disgust, fear, guilt, joy, pride, relief, sadness, shame, surprise, trust and no-emotion.
     We have shown this text to two annotators who gave us different labels. Why would a person annotating this text choose <span class="backlit-green">{display_emotion}</span> rather than <span class="backlit-green">{original_emotion}</span>?
     </div>
     """, unsafe_allow_html=True)
-    
-    # st.title("Emotion Perspective Taking")
-    # original_emotion = st.session_state.posts[counter]['original_emotion']
-    # candidate_emotions = st.session_state.posts[counter]['candidate_emotions'].replace('[','').replace(']','').replace("'", "").split(",")
-    # if candidate_emotions[0] == original_emotion:
-    #     display_emotion = candidate_emotions[1]
-    # else:
-    #     display_emotion = candidate_emotions[0]
-    
-    #  # Define the key for this question in session state
-
-    # st.markdown("""
-    #     <style>
-    #     .backlit-green {
-    #         background-color: #004d40;
-    #         color: white;
-    #         padding: 2px 6px;
-    #         border-radius: 4px;
-    #         font-family: 'Courier New', Courier, monospace; 
-    #         font-size: 16px; 
-    #     }
-    #     </style>
-    #     """, unsafe_allow_html=True)
-
-    # st.markdown(f"""     
-    # You will now see a different event, alongside two emotions that were assigned by previous annotators:
-    # <div class="argument-box">{st.session_state.posts[counter]['hidden_emo_text']}
-    # </div>
-    # Why would a person annotating this text choose 
-    # <span class="backlit-green">{display_emotion}</span> 
-    # rather than 
-    # <span class="backlit-green">{original_emotion}</span>?
-    # """, unsafe_allow_html=True)
-
-    #st.session_state.survey['feedback'] = st.text_area("Answer: ", key=f"feedback")
 
     #confidence_key = "equally_valid"
     key_1 = "reason_1"
@@ -751,10 +720,12 @@ elif st.session_state.page == 12:
     key_8 = "reason_8"
     key_9 = "reason_9"
     key_10 = "reason_10"
+    key_11 = "reason_11"
     key_free_text = "reason_free_text"
     key_ambiguity = 'ambiguity'
+    key_difficulty = 'difficulty'
 
-    keys_list = [key_1, key_2, key_3, key_4, key_5, key_6, key_7, key_8, key_9, key_10, key_free_text, key_ambiguity]
+    keys_list = [key_1, key_2, key_3, key_4, key_5, key_6, key_7, key_8, key_9, key_10, key_11, key_free_text, key_ambiguity, key_difficulty]
 
     # initialize response if it doesn't exist
     if text_id not in st.session_state["survey"]["responses"]:
@@ -786,13 +757,15 @@ elif st.session_state.page == 12:
 
     safe_radio('The correct label is missing from the available options, so the annotator had to choose the "least wrong" option.', key_6)
 
-    safe_radio('One of the labels is wrong.', key_7)
+    safe_radio('The chosen label is wrong.', key_7)
 
     #safe_radio('The annotators had different lived experiences and disagreed because of that.', key_8)
-    safe_radio('The disagreement may reflect differences in personal experience with similar situations between annotators.', key_8)
+    safe_radio('The disagreement between labels may come from different life experiences.', key_8)
 
     #safe_radio('The annotators had different personalities and disagreed because of that.', key_9)
-    safe_radio('The disagreement may reflect differences in personality between annotators.', key_9)
+    safe_radio('The disagreement between labels may reflect differences in personality between annotators.', key_9)
+
+    safe_radio('The disagreement between labels may reflect different moral values.', key_11)
 
     safe_radio("The text misses information that would clarify which emotion is correct.",key_3)
 
@@ -807,7 +780,18 @@ elif st.session_state.page == 12:
         horizontal=True  # Display options horizontally
     )
 
-    st.markdown("**Explain the reason for the disagreement between the two labels here**")
+    # Render the radio buttons for each question
+    st.session_state["survey"]["responses"][text_id][key_difficulty] = st.radio(
+        label="How difficult to understand is the text? 1 means not difficult at all and 5 means very difficult.",
+        options=list(range(1, 6)),  # Options from 1 to 5
+        index=(
+            st.session_state["survey"]["responses"][text_id][key_difficulty] - 1
+            if st.session_state["survey"]["responses"][text_id][key_difficulty] else None
+        ),
+        horizontal=True  # Display options horizontally
+    )
+
+    st.markdown(f"**Explain the reason why an annotator would choose <span class=\"backlit-green\">{display_emotion}</span> rather than <span class=\"backlit-green\">{original_emotion}</span>.**", unsafe_allow_html=True)
 
     st.text_area(
     "Your answer:",
@@ -817,7 +801,7 @@ elif st.session_state.page == 12:
     # store it AFTER rendering
     #st.session_state["survey"]["responses"][text_id][key_free_text] = st.session_state[f"{text_id}_{key_free_text}"]
 
-    validation_keys = [key_1, key_2, key_3, key_4, key_5, key_6, key_7, key_8, key_9, key_10]
+    validation_keys = [key_1, key_2, key_3, key_4, key_5, key_6, key_7, key_8, key_9, key_10, key_11]
     # Pass the validation keys to the next_back_buttons function
     next_back_buttons(post_complete=True,validation_keys=validation_keys, text_id=text_id)
 
