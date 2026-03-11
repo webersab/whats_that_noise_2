@@ -506,11 +506,10 @@ elif st.session_state.page == 6:
 # Intro to the actual anntation task
 elif st.session_state.page == 7 and int(st.session_state.post_counter) == 5:
     st.title("Introduction to the task")
-    st.markdown(f"""You will now receive an introductory task to familiarize yourself with emotion annotation.
-                 To do so, you will fist see a text
-                    describing an event that occurred in the life of the text's author. Don’t be surprised if
-                    the text is not perfectly grammatical, or if you find that some words are missing.
-                    You will then be asked to assess what emotion was experienced by the author. """, unsafe_allow_html=True)
+    st.markdown(f"""You will now receive an introductory task to familiarize yourself with emotion annotation. 
+                To do so, you will first see a text describing an event that occurred in the life of the text's author. 
+                Don’t be surprised if the text is not perfectly grammatical, or if you find that some words are missing. 
+                You will then be asked to assess what emotion was experienced by the author. """, unsafe_allow_html=True)
     if st.button(ui_texts['buttons']['next']):
             st.session_state.page += 1
             st.rerun()
@@ -655,8 +654,8 @@ elif st.session_state.page == 11:
                  You will first see a text
                     describing an event that occurred in the life of the text's author. Don’t be surprised if
                     the text is not perfectly grammatical, or if you find that some words are missing.
-                    You will then see two possible emotional interpretations of the text given to us by two different annotators. You will be asked to assess why an annotator might have chosen one emotion label over the other. 
-                You will annotate 5 texts in this manner.""", unsafe_allow_html=True)
+                    You will then see two possible emotion interpretations of the text given to us by two different annotators. You will be asked to assess why an annotator might have chosen one emotion label over the other. 
+                You will annotate five texts in this manner.""", unsafe_allow_html=True)
     if st.button(ui_texts['buttons']['next']):
         st.session_state.page += 1
         st.rerun()
@@ -721,11 +720,12 @@ elif st.session_state.page == 12:
     key_9 = "reason_9"
     key_10 = "reason_10"
     key_11 = "reason_11"
+    key_12 = "reason_12"
     key_free_text = "reason_free_text"
     key_ambiguity = 'ambiguity'
     key_difficulty = 'difficulty'
 
-    keys_list = [key_1, key_2, key_3, key_4, key_5, key_6, key_7, key_8, key_9, key_10, key_11, key_free_text, key_ambiguity, key_difficulty]
+    keys_list = [key_1, key_2, key_3, key_4, key_5, key_6, key_7, key_8, key_9, key_10, key_11, key_12, key_free_text, key_ambiguity, key_difficulty]
 
     # initialize response if it doesn't exist
     if text_id not in st.session_state["survey"]["responses"]:
@@ -743,21 +743,23 @@ elif st.session_state.page == 12:
     labels = {True: "Yes", False: "No"}
 
     # --- Render radios ---
-    safe_radio("The event itself could evoke either of the emotions.", key_4)
+    safe_radio("The described event could evoke either of the emotions.", key_4)
 
-    safe_radio("Both emotions happen at the same time.", key_10)
+    safe_radio("Both emotions occurr at the same time.", key_10)
 
     #safe_radio("Both emotions are described, but they occur in different parts of the text.",key_1)
     safe_radio("The emotional tone shifts within the text, and each annotator focused on a different segment.",key_1)
 
-    #safe_radio("The overall topic of the text aligns with one emotion, but the concrete event aligns with the other emotion.", key_2)
-    safe_radio("The feeling of the overall topic of the text differs from the feeling of the specific described event.", key_2)
+    safe_radio("The overall topic of the text aligns with one emotion, but the concrete event aligns with the other emotion.", key_2)
+    #safe_radio("The feeling of the overall topic of the text differs from the feeling of the specific described event.", key_2)
 
     safe_radio('Both assigned emotions are very similar to each other.', key_5)
 
     safe_radio('The correct label is missing from the available options, so the annotator had to choose the "least wrong" option.', key_6)
 
-    safe_radio('The chosen label is wrong.', key_7)
+    safe_radio(f'The label {display_emotion} is wrong.', key_7)
+
+    safe_radio(f'The label {original_emotion} is wrong.', key_12)
 
     #safe_radio('The annotators had different lived experiences and disagreed because of that.', key_8)
     safe_radio('The disagreement between labels may come from different life experiences.', key_8)
@@ -791,7 +793,7 @@ elif st.session_state.page == 12:
         horizontal=True  # Display options horizontally
     )
 
-    st.markdown(f"**Explain the reason why an annotator would choose <span class=\"backlit-green\">{display_emotion}</span> rather than <span class=\"backlit-green\">{original_emotion}</span>.**", unsafe_allow_html=True)
+    st.markdown(f"**Now explain in your own words why an annotator would choose <span class=\"backlit-green\">{display_emotion}</span> rather than <span class=\"backlit-green\">{original_emotion}</span>.**", unsafe_allow_html=True)
 
     st.text_area(
     "Your answer:",
@@ -801,7 +803,7 @@ elif st.session_state.page == 12:
     # store it AFTER rendering
     #st.session_state["survey"]["responses"][text_id][key_free_text] = st.session_state[f"{text_id}_{key_free_text}"]
 
-    validation_keys = [key_1, key_2, key_3, key_4, key_5, key_6, key_7, key_8, key_9, key_10, key_11]
+    validation_keys = [key_1, key_2, key_3, key_4, key_5, key_6, key_7, key_8, key_9, key_10, key_11, key_12]
     # Pass the validation keys to the next_back_buttons function
     next_back_buttons(post_complete=True,validation_keys=validation_keys, text_id=text_id)
 
