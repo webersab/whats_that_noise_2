@@ -242,7 +242,7 @@ def next_back_buttons(post_complete = False, validation_keys = [], text_id = "")
             validation_keys = [validation_keys]
 
         # Perform validation if validation_keys are provided
-        if (validation_keys and (st.session_state.page != 9 and st.session_state.page != 12)):
+        if (validation_keys and (st.session_state.page != 4 and st.session_state.page != 7)):
             # Check if any mandatory question is unanswered
             if any(st.session_state["survey"]["responses"].get(key) in [None, ""] for key in validation_keys):
                 # Set validation error flag in session state
@@ -252,7 +252,7 @@ def next_back_buttons(post_complete = False, validation_keys = [], text_id = "")
                 # Clear validation error if validation passes
                 st.session_state["validation_error"] = False
 
-        if (validation_keys and (st.session_state.page == 9 or st.session_state.page == 12)):
+        if (validation_keys and (st.session_state.page == 4 or st.session_state.page == 7)):
             # Check if any mandatory question is unanswered
             if any(st.session_state["survey"]["responses"][text_id].get(key) in [None, ""] for key in validation_keys):
                 # Set validation error flag in session state
@@ -262,17 +262,17 @@ def next_back_buttons(post_complete = False, validation_keys = [], text_id = "")
                 # Clear validation error if validation passes
                 st.session_state["validation_error"] = False
 
-        if st.session_state.page == 13:
+        if st.session_state.page == 9:
             st.session_state.page += 1
             save_survey()
             st.rerun()
         elif post_complete and int(st.session_state.post_counter) == 1:
-            st.session_state.page = 13
+            st.session_state.page = 9
             save_survey()
             st.rerun()
         elif post_complete and int(st.session_state.post_counter) != 1:
             # This is where we loop!
-            st.session_state.page = 12
+            st.session_state.page = 7
             st.session_state["post_counter"] -= 1
             save_survey()
             st.rerun()
@@ -361,150 +361,8 @@ elif st.session_state.page == 2:
     load_study_file(st.session_state.prolific_id)
 
 
-# Page 3: Preliminary Questions
-elif st.session_state.page == 3:
-    # REMOVE THIS LATER!
-    st.session_state.page = 7
-    st.rerun()
-
-    st.title("Preliminary Questions")
-    st.markdown(ui_texts["instructions"]["current_emotion_state"])
-    if st.button(ui_texts['buttons']['next']):
-            st.session_state.page += 1
-            st.rerun()
-
-#Page 4: Current Emotion State
-elif st.session_state.page == 4:
-
-    st.title("About your emotional state")
-    st.markdown(f"""First, we want to know more about you. Please tell us about your current emotional state.""")
-
-    # Define the key for this question in session state
-    emotion_key = "part_curr_emo_state"
-
-    # Initialize the session state for this question if it doesn't exist
-    if emotion_key not in st.session_state["survey"]["responses"]:
-        st.session_state["survey"]["responses"][emotion_key] = None
-
-    # Render the radio button and set the default value based on session state
-    st.session_state["survey"]["responses"][emotion_key] = st.radio(
-        "Which emotion do you feel most strongly right now?",
-        options=[
-            "Anger", "Boredom", "Disgust", "Fear", "Guilt", "Joy", "Pride", "Relief", 
-            "Sadness", "Shame", "Surprise", "Trust", "I currently do not feel any emotion"
-        ],
-        index=(
-            list([
-                "Anger", "Boredom", "Disgust", "Fear", "Guilt", "Joy", "Pride", "Relief", 
-                "Sadness", "Shame", "Surprise", "Trust", "I currently do not feel any emotion"
-            ]).index(st.session_state["survey"]["responses"][emotion_key])
-            if st.session_state["survey"]["responses"][emotion_key] else None
-        )
-    )
-    # Display a warning if validation fails
-    if st.session_state.get("validation_error", False):
-        st.warning("Please make sure to answer all questions before proceeding.")
-
-    next_back_buttons(validation_keys=emotion_key)
-
-# Preliminary Questions Personality
-elif st.session_state.page == 5:
-    st.title("About your personality")
-    st.markdown(f"""Now we would like to know more about your personality.
-    Please answer the following questions about your personality traits. 
-    Please answer truthfully; your answers will not affect your ability to participate in the study.""", unsafe_allow_html=True)
-    if st.button(ui_texts['buttons']['next']):
-            st.session_state.page += 1
-            st.rerun()
-        
-# Personality test goes here!
-elif st.session_state.page == 6:
-    st.title("About your personality")
-    st.markdown(f"""
-    Please select a value below each statement to indicate the extent to which you agree 
-    or disagree with that statement. You should rate the extent to which the pair of traits applies 
-    to you, even if one characteristic applies more strongly than the other.""", unsafe_allow_html=True)
-
-    # Display the scale explanation
-    st.markdown(
-        """
-        <div style="display: flex; justify-content: space-between; text-align: center;">
-            <span>1 = Disagree<br>strongly</span>
-            <span>2 = Disagree<br>moderately</span>
-            <span>3 = Disagree<br>a little</span>
-            <span>4 = Neither agree<br>nor disagree</span>
-            <span>5 = Agree<br>a little</span>
-            <span>6 = Agree<br>moderately</span>
-            <span>7 = Agree<br>strongly</span>
-        </div>
-        """,
-        unsafe_allow_html=True
-    )
-
-    # List of personality trait questions
-    personality_traits_questions = [
-        "I see myself as extraverted, enthusiastic.",
-        "I see myself as critical, quarrelsome.",
-        "I see myself as dependable, self-disciplined.",
-        "I see myself as anxious, easily upset.",
-        "I see myself as open to new experiences, complex.",
-        "I see myself as reserved, quiet.",
-        "I see myself as sympathetic, warm.",
-        "I see myself as disorganized, careless.",
-        "I see myself as calm, emotionally stable.",
-        "I see myself as conventional, uncreative."
-    ]
-
-    # List to store the keys for validation
-    validation_keys = []
-
-    # Iterate over the personality questions
-    for i, trait in enumerate(personality_traits_questions, start=1):
-        # Define a unique key for each question
-        trait_key = f"personality_participant_{i}"
-
-        # Add the key to the validation list
-        validation_keys.append(trait_key)
-
-        # Initialize the session state for this question if it doesn't exist
-        if trait_key not in st.session_state["survey"]["responses"]:
-            st.session_state["survey"]["responses"][trait_key] = None
-
-        # Render the radio buttons for each question
-        st.session_state["survey"]["responses"][trait_key] = st.radio(
-            label=trait,
-            options=list(range(1, 8)),  # Options from 1 to 7
-            index=(
-                st.session_state["survey"]["responses"][trait_key] - 1
-                if st.session_state["survey"]["responses"][trait_key] else None
-            ),
-            horizontal=True  # Display options horizontally
-        )
-
-    # Display the scale explanation again at the bottom
-    st.markdown(
-        """
-        <div style="display: flex; justify-content: space-between; text-align: center;">
-            <span>1 = Disagree<br>strongly</span>
-            <span>2 = Disagree<br>moderately</span>
-            <span>3 = Disagree<br>a little</span>
-            <span>4 = Neither agree<br>nor disagree</span>
-            <span>5 = Agree<br>a little</span>
-            <span>6 = Agree<br>moderately</span>
-            <span>7 = Agree<br>strongly</span>
-        </div>
-        """,
-        unsafe_allow_html=True
-    )
-
-    # Display a warning if validation fails
-    if st.session_state.get("validation_error", False):
-        st.warning("Please make sure to answer all questions before proceeding.")
-
-    next_back_buttons(validation_keys=validation_keys)    
-
 # Intro to the actual anntation task
-elif st.session_state.page == 7 and int(st.session_state.post_counter) == 5:
+elif st.session_state.page == 3 and int(st.session_state.post_counter) == 5:
     st.title("Introduction to the task")
     st.markdown(f"""You will now receive an introductory task to familiarize yourself with emotion annotation. 
                 To do so, you will first see a text describing an event that occurred in the life of the text's author. 
@@ -514,55 +372,16 @@ elif st.session_state.page == 7 and int(st.session_state.post_counter) == 5:
             st.session_state.page += 1
             st.rerun()
 
-# Intro into annotation if its not the first post any more
-elif st.session_state.page == 7 and int(st.session_state.post_counter) != 5:
-    st.title("Introduction to the next text")
-    st.markdown(f"""Now, you will see a new text. 
-                """, unsafe_allow_html=True)
-    next_back_buttons()
-
-
-# Begin new Post
-elif st.session_state.page == 8:
-    st.session_state.page = 9
-    st.rerun()
-
-    #st.title(f"Text {6 - st.session_state.post_counter}/{survey_sample_size}")
-
-    #counter = int(st.session_state.post_counter) - 1 
-
-    #gender = st.session_state.posts[counter]['gender']
-    #education = st.session_state.posts[counter]['education']
-
-    #if education == "High school":
-    #    education = "High school diploma"
-
-    # st.markdown(f"""     This is a description of the author
-    # <div class="argument-box">
-    # {f"A {st.session_state.posts[counter]['age']}-year-old {gender.lower()} person who has a {education} and identifies as {st.session_state.posts[counter]['ethnicity']} in terms of ethnicity."}
-    # </div>
-    # This is the event that occurred in the life of the author:
-    # <div class="argument-box">{st.session_state.posts[counter]['hidden_emo_text']}
-    # </div>
-    # """, unsafe_allow_html=True)
-
-    next_back_buttons()
 
 
 # Annotate Emotions
-elif st.session_state.page == 9:
+elif st.session_state.page == 4:
     counter = int(st.session_state.post_counter) - 1 
     text_id = st.session_state.posts[counter]['text_id']
-    #text_id = str(text_id) + "_" + st.session_state.posts[counter]['label_type']
 
     st.session_state["survey"]["responses"][text_id] = {}
 
     st.title("Emotion Annotation")
-    #gender = st.session_state.posts[counter]['gender']
-    #education = st.session_state.posts[counter]['education']
-
-    #if education == "High school":
-    #    education = "High school diploma"
 
     st.markdown(f"""     
     This page introduces you to the task of emotion annotation. The following text describes an event that occurred in the life of the author of the text:
@@ -633,7 +452,7 @@ elif st.session_state.page == 9:
     next_back_buttons(validation_keys=[emotion_key, confidence_key], text_id = text_id)
 
 #Dummy page to solve scrolling problem:
-elif st.session_state.page == 10:
+elif st.session_state.page == 5:
     st.title("")
     st.markdown("")
     st.markdown("")
@@ -648,7 +467,7 @@ elif st.session_state.page == 10:
     st.session_state.page +=1 # Move to the next page
     st.rerun() 
 
-elif st.session_state.page == 11:
+elif st.session_state.page == 6:
     st.title("Introduction to emotion perspective taking")
     st.markdown(f"""Now that you are familiar with the task of emotion annotation we can move on to emotion perspective taking.
                  You will first see a text
@@ -659,8 +478,9 @@ elif st.session_state.page == 11:
     if st.button(ui_texts['buttons']['next']):
         st.session_state.page += 1
         st.rerun()
+        
 
-elif st.session_state.page == 12:
+elif st.session_state.page == 7:
     counter = int(st.session_state.post_counter) - 1 
     text_id = st.session_state.posts[counter]['text_id']
 
@@ -807,8 +627,28 @@ elif st.session_state.page == 12:
     # Pass the validation keys to the next_back_buttons function
     next_back_buttons(post_complete=True,validation_keys=validation_keys, text_id=text_id)
 
+#Dummy page to solve scrolling problem:
+elif st.session_state.page == 8:
+    st.title("hello world")
+    st.markdown("")
+    st.markdown("")
+    st.markdown("")
+    st.markdown("")
+    st.markdown("")
+    st.markdown("hello world")
+    # Simulate a delay before navigating to the next page
+    # if you set this too low, the time will not be enough for streamlit to fully execute, so
+    # it will look like the page is not working
+    #time.sleep(15)  # Wait for X seconds (adjust as needed)
+    #st.session_state.page +=1 # Move to the next page
+    #st.rerun() 
+
+    # if st.button(ui_texts['buttons']['next']):
+    #     st.session_state.page += 1
+    #     st.rerun()
+
 # Annotate Annotator Demographics
-elif st.session_state.page == 13:
+elif st.session_state.page == 9:
 
     st.title("Almost done!")
     st.markdown(f"""
@@ -877,17 +717,6 @@ elif st.session_state.page == 13:
         )
     )
 
-    # # Render the question: Ethnicity
-    # st.session_state["survey"]["responses"][ethnicity_key] = st.radio(
-    #     "With which of the following ethnic groups do you identify the most?",
-    #     options=["Australian/New Zealander", "North Asian", "South Asian", "East Asian", "Middle Eastern", "European", "African", "North American", "South American", "Hispanic/Latino", "Indigenous", "Prefer not to answer", "Other"],
-    #     index=(
-    #         ["Australian/New Zealander", "North Asian", "South Asian", "East Asian", "Middle Eastern", "European", "African", "North American", "South American", "Hispanic/Latino", "Indigenous", "Prefer not to answer", "Other"].index(
-    #             st.session_state["survey"]["responses"][ethnicity_key]
-    #         )
-    #         if st.session_state["survey"]["responses"][ethnicity_key] else None
-    #     )
-    # )
 
     # Display a warning if validation fails
     if st.session_state.get("validation_error", False):
@@ -895,7 +724,7 @@ elif st.session_state.page == 13:
 
     next_back_buttons(validation_keys=[age_key, gender_key, education_key])
 
-elif st.session_state.page == 14:
+elif st.session_state.page == 10:
     st.title("Feedback")
     st.markdown(f"{ui_texts['messages']['feedback']}", unsafe_allow_html=True)
     st.session_state.survey['feedback'] = st.text_area("Comments: ", key=f"feedback")
