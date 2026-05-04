@@ -194,7 +194,7 @@ def radio_question(label,options,key,text_id, horizontal=True):
     return val
 
 
-def scale_question(label, key, text_id, left_value="", right_value=""):
+def scale_question(label, key, text_id, left_value, right_value):
     state_key = f"{text_id}_{key}"
 
     # Center the whole block on the page
@@ -211,11 +211,12 @@ def scale_question(label, key, text_id, left_value="", right_value=""):
 
         with mid:
             val = st.radio(
-                label="",                 # avoid duplicate label
+                label=label,                 
                 options=[1, 2, 3, 4, 5],
                 horizontal=True,
                 key=state_key,
                 index=None,
+                label_visibility="hidden"
             )
 
         with right:
@@ -411,7 +412,6 @@ def page_perspective():
     st.title(f"Example {i+1}/{len(posts)}")
 
     annotatated_emotion = st.session_state.survey["responses"][text_id]["emotion"]
-    #candidate_emotion = post["candidate_emotions"].strip().replace('[','').replace(']','').replace("'", "").split(",")
     candidate_emotion = post["candidate_emotions"].strip("[]").replace("'", "").split(", ")
 
     # choose a random candidate emotion that is different from the annotated emotion
@@ -423,6 +423,9 @@ def page_perspective():
         st.session_state[f"display_emotion_{text_id}"] = display_emotion
     else:
         display_emotion = st.session_state[f"display_emotion_{text_id}"]
+
+    # save display emotion with annotated answers in the survey data
+    st.session_state.survey["responses"][text_id]["display_emotion"] = display_emotion
 
     st.markdown(f"""
     <div class="intro-box">
@@ -459,9 +462,11 @@ def page_perspective():
 
     radio_question("The emotional tone shifts within the text, and I focused on a different segment than the other annotator.", options, key_1, text_id=text_id)
 
-    radio_question("The overall topic of the text aligns with one emotion, but the concrete event aligns with the other emotion.", options, key_2, text_id=text_id)
+    radio_question("The overall topic of the text aligns with one emotion, but the concrete event aligns with the other emotion (e.g., the overall topic is illness but the text expresses joy).", options, key_2, text_id=text_id)
 
     radio_question('The correct label is missing from the available options, so I had to choose the "least wrong" option.', options, key_6, text_id=text_id)
+
+    radio_question("The text misses information that would clarify which emotion is correct.", options, key_3, text_id=text_id)
 
     radio_question(f'I accidentally picked the wrong emotion.', options, key_7, text_id=text_id)
 
@@ -473,7 +478,11 @@ def page_perspective():
 
     radio_question('The disagreement between labels may reflect different moral values.', options, key_11, text_id=text_id)
 
-    radio_question("The text misses information that would clarify which emotion is correct.", options, key_3, text_id=text_id)
+    demo = text_question(
+        f"In your own words, describe what differences between you and the other annotator might explain why you chose {annotatated_emotion.lower()} and they chose {display_emotion}.",
+        "demo",
+        text_id
+    )
 
     ambiguity = scale_question(
         "How ambiguous is the text?",
@@ -491,15 +500,29 @@ def page_perspective():
         right_value="Very difficult"
     )
 
+    number = scale_question(
+        "How many different emotional interpretations of this text seem plausible to you?",
+        "number",
+        text_id,
+        left_value="Only one",
+        right_value="Five or more"
+    )
+
+    other_info = text_question(
+        f"What additional information would be necessary to be absolutely certain about the emotion?",
+        "other_info",
+        text_id
+    )
+
     reason = text_question(
-        f"Now explain in your own words why you chose {annotatated_emotion.lower()} rather than {display_emotion}.",
+        f"In your own words, explain why you chose {annotatated_emotion.lower()} rather than {display_emotion}.",
         "reason",
         text_id
     )
 
     if st.button("Next"):
 
-        if not require([reason,ambiguity,difficulty]):
+        if not require([reason,ambiguity,difficulty,other_info,number, demo]):
             return
 
         save_survey()
@@ -533,7 +556,9 @@ def page_demographics():
 
     gender = st.radio(
         "With which gender do you identify?",
-        ["Woman", "Man", "Gender Variant / Non-Conforming / Non-binary"]
+        ["Woman", "Man", "Gender Variant / Non-Conforming / Non-binary"],
+        index=None
+
     )
 
     education = st.radio(
@@ -544,7 +569,8 @@ def page_demographics():
             "High School", 
             "Undegraduate degree (BA/BSc/other)", 
             "Graduate degree (MA/MSc/MPhil/other)", 
-            "Doctorate degree (PhD/other)"
+            "Doctorate degree (PhD/other)",
+            index=None
         ]
     )
 
