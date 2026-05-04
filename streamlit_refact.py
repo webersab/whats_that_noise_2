@@ -1,14 +1,14 @@
+from random import choice
 import streamlit as st
 import pandas as pd
 import json
 import os
 import time
 from datetime import datetime
-
+from texts import *
 import streamlit as st
+import texts 
 
-# st.title("Streamlit works")
-# st.write("Hello world")
 
 # --------------------------------
 # CONFIG
@@ -18,6 +18,60 @@ st.set_page_config(
     page_title="Emotion Annotation Study",
     layout="centered"
 )
+
+# Hide Streamlit default elements
+st.markdown("""
+    <style>
+        #MainMenu {visibility: hidden;}
+        .stDeployButton {display: hidden;}
+        footer {visibility: hidden;}
+            /* Remove top padding */
+    .css-18e3th9 {
+        padding-top: 0rem; /* Adjust this value if needed */
+    }
+    .css-1d391kg {
+        padding-top: 0rem; /* Adjust this value for sidebar padding */
+    }
+    /* Argument box styling */
+    .argument-box {
+        background-color: #004d40; /* Dark green background for distinction */
+        color: #ffffff; /* White font color */
+        border: 1px solid #ccc; /* Add a border around the box */
+        border-radius: 0px; 
+        padding: 10px; /* Add padding inside the box */
+        font-family: 'Courier New', Courier, monospace; 
+        font-size: 16px; 
+        line-height: 1.2; /* Adjust line spacing */
+        word-wrap: break-word; /* Break words if necessary */
+        overflow: visible; /* Prevent horizontal scrollbars */
+        margin-bottom: 20px; /* Add space after the box */
+        text-indent: 0;
+        display: block; /* Ensure it behaves like a block element */
+    }
+    </style>
+""", unsafe_allow_html=True)
+
+st.markdown("""
+    <style>
+    .intro-box {
+        background-color: #f5f7fa;
+        border-left: 6px solid #004d40;
+        padding: 18px;
+        border-radius: 8px;
+        margin-bottom: 25px;
+    }
+
+    .backlit-green {
+        background-color: #004d40;
+        color: white;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-family: 'Courier New', Courier, monospace; 
+        font-size: 16px; 
+    }
+    </style>
+    """, unsafe_allow_html=True)
+
 
 DATA_FILE = "dataset/low_agreement_texts.csv"
 SURVEY_DIR = "user_data/surveys"
@@ -123,14 +177,16 @@ def bind_response(text_id,key,value):
     st.session_state.survey["responses"][text_id][key] = value
 
 
-def radio_question(label,options,key,text_id):
+def radio_question(label,options,key,text_id, horizontal=True):
 
     state_key = f"{text_id}_{key}"
 
     val = st.radio(
         label,
         options,
-        key=state_key
+        key=state_key,
+        index=None,
+        horizontal=horizontal
     )
 
     bind_response(text_id,key,val)
@@ -138,18 +194,35 @@ def radio_question(label,options,key,text_id):
     return val
 
 
-def scale_question(label,key,text_id):
-
+def scale_question(label, key, text_id, left_value="", right_value=""):
     state_key = f"{text_id}_{key}"
 
-    val = st.radio(
-        label,
-        [1,2,3,4,5],
-        horizontal=True,
-        key=state_key
-    )
+    # Center the whole block on the page
+    outer_left, outer_mid, outer_right = st.columns([1, 4, 1])
 
-    bind_response(text_id,key,val)
+    with outer_mid:
+        st.markdown(f"**{label}**")
+
+        # Inner layout: anchors + scale
+        left, mid, right = st.columns([1, 4, 1])
+
+        with left:
+            st.caption(left_value)
+
+        with mid:
+            val = st.radio(
+                label="",                 # avoid duplicate label
+                options=[1, 2, 3, 4, 5],
+                horizontal=True,
+                key=state_key,
+                index=None,
+            )
+
+        with right:
+            st.caption(right_value)
+
+    if val is not None:
+        bind_response(text_id, key, val)
 
     return val
 
@@ -182,7 +255,12 @@ def require(values):
 
 def page_consent():
 
-    st.title("Welcome")
+    st.title(study_data["welcome"])
+    st.subheader(study_data["welcome_subheader"])
+    st.markdown(study_data["intro_text"])
+    st.divider()
+    st.markdown(study_data["warning_text"])
+    st.divider()
 
     agree = st.checkbox("I agree to participate")
 
@@ -225,6 +303,7 @@ def page_intro():
     st.write(
         """
         You will read short texts describing personal events.
+        Don’t be surprised if the text is not perfectly grammatical, or if you find that some words are missing.
         Your task is to identify which emotion the author felt.
         """
     )
@@ -244,20 +323,38 @@ def page_emotion():
 
     st.title("Emotion Annotation")
 
-    st.markdown(post["hidden_emo_text"])
+    #st.markdown(post["hidden_emo_text"])
+    st.markdown(f"""     
+    The following text describes an event that occurred in the life of the author of the text:
+    <div class="argument-box">{post["hidden_emo_text"]}
+    </div>
+    """, unsafe_allow_html=True)
 
     emotion = radio_question(
         "Which emotion did the author feel?",
         EMOTIONS,
         "emotion",
-        text_id
+        text_id,
+        horizontal=False
     )
 
     confidence = scale_question(
         "How confident are you?",
         "confidence",
-        text_id
+        text_id,
+        left_value="Not confident",
+        right_value="Very confident"
     )
+
+    # st.markdown(
+    # """
+    # <div style="display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:-8px;">
+    #     <span>Not confident</span>
+    #     <span>Very confident</span>
+    # </div>
+    # """,
+    # unsafe_allow_html=True
+    # )
 
     if st.button("Next"):
 
@@ -288,8 +385,8 @@ def page_perspective_intro():
 
     st.write(
         """
-        Two annotators labeled the following text differently.
-        Explain why someone might choose one label instead of the other.
+        Another annotator has read the same text, but disagreed with your emotion label, choosing a different label.
+        Explain why you have chosen your answer and how you think the other annotator might have come to a different conclusion.
         """
     )
 
@@ -313,23 +410,90 @@ def page_perspective():
 
     st.title(f"Example {i+1}/{len(posts)}")
 
-    st.markdown(post["hidden_emo_text"])
+    annotatated_emotion = st.session_state.survey["responses"][text_id]["emotion"]
+    #candidate_emotion = post["candidate_emotions"].strip().replace('[','').replace(']','').replace("'", "").split(",")
+    candidate_emotion = post["candidate_emotions"].strip("[]").replace("'", "").split(", ")
 
-    reason = text_question(
-        "Why might annotators disagree?",
-        "reason",
-        text_id
-    )
+    # choose a random candidate emotion that is different from the annotated emotion
+    display_emotion = choice([e for e in candidate_emotion if e != annotatated_emotion.lower()])
+    print(display_emotion)
+
+    # make sure it is not reloaded when the user changes the radio buttons
+    if f"display_emotion_{text_id}" not in st.session_state:
+        st.session_state[f"display_emotion_{text_id}"] = display_emotion
+    else:
+        display_emotion = st.session_state[f"display_emotion_{text_id}"]
+
+    st.markdown(f"""
+    <div class="intro-box">
+    <div class="argument-box">
+    {post['hidden_emo_text']}
+    </div>
+    <br>
+    You chose <span class="backlit-green">{annotatated_emotion.lower()}</span>, while another annotator chose <span class="backlit-green">{display_emotion}</span>.
+    Why would a person annotating this text choose <span class="backlit-green">{display_emotion}</span> rather than <span class="backlit-green">{annotatated_emotion.lower()}</span>?
+    </div>
+    """, unsafe_allow_html=True)
+    key_1 = "reason_1"
+    key_2 = "reason_2"
+    key_3 = "reason_3"
+    key_4 = "reason_4"
+    key_5 = "reason_5"
+    key_6 = "reason_6"
+    key_7 = "reason_7"
+    key_8 = "reason_8"
+    key_9 = "reason_9"
+    key_10 = "reason_10"
+    key_11 = "reason_11"
+    key_12 = "reason_12"
+
+    #def radio_question(label,options,key,text_id):
+    options = [True, False]
+    labels = {True: "Yes", False: "No"}
+
+    radio_question("The described event could evoke either of the emotions.", options, key_4, text_id=text_id)
+
+    radio_question("Both emotions occurr at the same time.", options, key_10, text_id=text_id)
+
+    radio_question('Both assigned emotions are very similar to each other.', options, key_5, text_id=text_id)
+
+    radio_question("The emotional tone shifts within the text, and I focused on a different segment than the other annotator.", options, key_1, text_id=text_id)
+
+    radio_question("The overall topic of the text aligns with one emotion, but the concrete event aligns with the other emotion.", options, key_2, text_id=text_id)
+
+    radio_question('The correct label is missing from the available options, so I had to choose the "least wrong" option.', options, key_6, text_id=text_id)
+
+    radio_question(f'I accidentally picked the wrong emotion.', options, key_7, text_id=text_id)
+
+    radio_question(f'The label the other annotator picked is wrong.', options, key_12, text_id=text_id)
+
+    radio_question('The disagreement between labels may come from different life experiences.', options, key_8, text_id=text_id)
+
+    radio_question('The disagreement between labels may reflect differences in personality.', options, key_9, text_id=text_id)
+
+    radio_question('The disagreement between labels may reflect different moral values.', options, key_11, text_id=text_id)
+
+    radio_question("The text misses information that would clarify which emotion is correct.", options, key_3, text_id=text_id)
 
     ambiguity = scale_question(
         "How ambiguous is the text?",
         "ambiguity",
-        text_id
+        text_id,
+        left_value="Not ambiguous",
+        right_value="Very ambiguous"
     )
 
     difficulty = scale_question(
-        "How difficult is the text?",
+        "How difficult is the text to understand?",
         "difficulty",
+        text_id,
+        left_value="Not difficult",
+        right_value="Very difficult"
+    )
+
+    reason = text_question(
+        f"Now explain in your own words why you chose {annotatated_emotion.lower()} rather than {display_emotion}.",
+        "reason",
         text_id
     )
 
@@ -355,7 +519,7 @@ def page_loop():
 
     time.sleep(0.2)
 
-    go("perspective")
+    go("emotion_task")
 
 # --------------------------------
 # PAGE: DEMOGRAPHICS
@@ -368,18 +532,19 @@ def page_demographics():
     age = st.text_input("Age")
 
     gender = st.radio(
-        "Gender",
-        ["Woman","Man","Non-binary","Prefer not to say"]
+        "With which gender do you identify?",
+        ["Woman", "Man", "Gender Variant / Non-Conforming / Non-binary"]
     )
 
     education = st.radio(
-        "Education",
+        "What is the highest level of education you completed?",
         [
-            "Secondary",
-            "High School",
-            "Undergraduate",
-            "Graduate",
-            "Doctorate"
+            "No formal qualification", 
+            "Secondary Eductation", 
+            "High School", 
+            "Undegraduate degree (BA/BSc/other)", 
+            "Graduate degree (MA/MSc/MPhil/other)", 
+            "Doctorate degree (PhD/other)"
         ]
     )
 
