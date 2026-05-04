@@ -9,6 +9,7 @@ from texts import *
 import streamlit as st
 import texts 
 
+# scp streamlit_refact.py ba6jg5@141.13.235.94:/home/ba6jg5
 
 # --------------------------------
 # CONFIG
@@ -558,7 +559,6 @@ def page_demographics():
         "With which gender do you identify?",
         ["Woman", "Man", "Gender Variant / Non-Conforming / Non-binary"],
         index=None
-
     )
 
     education = st.radio(
@@ -569,9 +569,9 @@ def page_demographics():
             "High School", 
             "Undegraduate degree (BA/BSc/other)", 
             "Graduate degree (MA/MSc/MPhil/other)", 
-            "Doctorate degree (PhD/other)",
+            "Doctorate degree (PhD/other)"],
             index=None
-        ]
+        
     )
 
     if st.button("Continue"):
