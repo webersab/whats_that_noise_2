@@ -74,9 +74,9 @@ st.markdown("""
     """, unsafe_allow_html=True)
 
 
-DATA_FILE = "dataset/low_agreement_texts.csv"
+DATA_FILE = "dataset/test_examples.csv"
 SURVEY_DIR = "user_data/surveys"
-SAMPLE_SIZE = 5
+SAMPLE_SIZE = 3
 
 EMOTIONS = [
     "Anger","Boredom","Disgust","Fear",
@@ -205,7 +205,7 @@ def scale_question(label, key, text_id, left_value, right_value):
         st.markdown(f"**{label}**")
 
         # Inner layout: anchors + scale
-        left, mid, right = st.columns([1, 4, 1])
+        left, mid, right = st.columns([1, 3, 1])
 
         with left:
             st.caption(left_value)
@@ -417,7 +417,6 @@ def page_perspective():
 
     # choose a random candidate emotion that is different from the annotated emotion
     display_emotion = choice([e for e in candidate_emotion if e != annotatated_emotion.lower()])
-    print(display_emotion)
 
     # make sure it is not reloaded when the user changes the radio buttons
     if f"display_emotion_{text_id}" not in st.session_state:
@@ -435,7 +434,8 @@ def page_perspective():
     </div>
     <br>
     You chose <span class="backlit-green">{annotatated_emotion.lower()}</span>, while another annotator chose <span class="backlit-green">{display_emotion}</span>.
-    Why would a person annotating this text choose <span class="backlit-green">{display_emotion}</span> rather than <span class="backlit-green">{annotatated_emotion.lower()}</span>?
+    
+    Why would another person annotate like that?
     </div>
     """, unsafe_allow_html=True)
     key_1 = "reason_1"
@@ -502,7 +502,7 @@ def page_perspective():
     )
 
     number = scale_question(
-        "How many different emotional interpretations of this text seem plausible to you?",
+        "How many different emotion interpretations of this text seem plausible to you?",
         "number",
         text_id,
         left_value="Only one",
@@ -565,7 +565,7 @@ def page_demographics():
         "What is the highest level of education you completed?",
         [
             "No formal qualification", 
-            "Secondary Eductation", 
+            "Secondary Education", 
             "High School", 
             "Undegraduate degree (BA/BSc/other)", 
             "Graduate degree (MA/MSc/MPhil/other)", 

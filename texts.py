@@ -6,9 +6,9 @@ study_data = {
 
         Thank you for your interest in our study. This study is part of a series of studies in which we aim to understand how people perceive emotions in text. 
 
-        In a previous survey, people described events that might have triggered a particular emotion in them. We'll ask you to annotate five texts written by participants in our previous survey. For each of them, you will be shown two possible emotional interpretations of the text, and you will be asked for reasons why a previous annotator might have chosen one of them.
+        In a previous survey, people described events that triggered a particular emotion in them. We'll ask you to annotate three texts written by participants in our previous survey with emotion labels, trying to reconstruct the emotion the original author is describing. You will then be asked for reasons why you chose your specific label.
 
-        Additionally, we will ask you some demographic and personality-related information about yourself. 
+        Additionally, we will ask you for some demographic information about yourself. 
 
         **Task Conditions**
 
