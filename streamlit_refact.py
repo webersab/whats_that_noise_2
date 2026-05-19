@@ -97,7 +97,8 @@ def init_state():
         survey=dict(responses={}, posts=[]),
         survey_path=None,
         prolific_id=None,
-        validation_error=False
+        validation_error=False,
+        missing_required_fields=[]
     )
 
     for k,v in defaults.items():
@@ -178,16 +179,48 @@ def bind_response(text_id,key,value):
     st.session_state.survey["responses"][text_id][key] = value
 
 
-def radio_question(label,options,key,text_id, horizontal=True):
+def _is_empty(value):
+    return value in [None, ""]
+
+
+def _label_for_required(label, is_missing):
+    if is_missing:
+        return f":red[{label}]"
+    return label
+
+
+def _should_mark_missing(required_id, current_value):
+    return (
+        required_id is not None
+        and st.session_state.validation_error
+        and required_id in st.session_state.missing_required_fields
+        and _is_empty(current_value)
+    )
+
+
+def render_validation_warning():
+    if st.session_state.validation_error and st.session_state.missing_required_fields:
+        st.warning("Please answer all required questions.")
+
+
+def radio_question(label,options,key,text_id, horizontal=True, required_id=None):
 
     state_key = f"{text_id}_{key}"
+    current_value = st.session_state.get(state_key)
+    rendered_label = _label_for_required(
+        label,
+        _should_mark_missing(required_id, current_value)
+    )
+
+    st.markdown(f"**{rendered_label}**")
 
     val = st.radio(
         label,
         options,
         key=state_key,
         index=None,
-        horizontal=horizontal
+        horizontal=horizontal,
+        label_visibility="hidden"
     )
 
     bind_response(text_id,key,val)
@@ -195,14 +228,19 @@ def radio_question(label,options,key,text_id, horizontal=True):
     return val
 
 
-def scale_question(label, key, text_id, left_value, right_value):
+def scale_question(label, key, text_id, left_value, right_value, required_id=None):
     state_key = f"{text_id}_{key}"
+    current_value = st.session_state.get(state_key)
+    rendered_label = _label_for_required(
+        label,
+        _should_mark_missing(required_id, current_value)
+    )
 
     # Center the whole block on the page
     outer_left, outer_mid, outer_right = st.columns([1, 4, 1])
 
     with outer_mid:
-        st.markdown(f"**{label}**")
+        st.markdown(f"**{rendered_label}**")
 
         # Inner layout: anchors + scale
         left, mid, right = st.columns([1, 3, 1])
@@ -229,11 +267,16 @@ def scale_question(label, key, text_id, left_value, right_value):
     return val
 
 
-def text_question(label,key,text_id):
+def text_question(label,key,text_id, required_id=None):
 
     state_key = f"{text_id}_{key}"
+    current_value = st.session_state.get(state_key)
+    rendered_label = _label_for_required(
+        label,
+        _should_mark_missing(required_id, current_value)
+    )
 
-    val = st.text_area(label,key=state_key)
+    val = st.text_area(rendered_label,key=state_key)
 
     bind_response(text_id,key,val)
 
@@ -243,11 +286,20 @@ def text_question(label,key,text_id):
 # VALIDATION
 # --------------------------------
 
-def require(values):
+def require(values_by_field):
 
-    if any(v in [None,""] for v in values):
-        st.warning("Please answer all required questions.")
+    missing_fields = [
+        field_id for field_id, value in values_by_field.items()
+        if _is_empty(value)
+    ]
+
+    if missing_fields:
+        st.session_state.validation_error = True
+        st.session_state.missing_required_fields = missing_fields
         return False
+
+    st.session_state.validation_error = False
+    st.session_state.missing_required_fields = []
 
     return True
 
@@ -304,7 +356,7 @@ def page_intro():
 
     st.write(
         """
-        You will read short texts describing personal events.
+        You will read short texts describing an event. We collected this text in a previous survey, where people described events that triggered a particular emotion in them.
         Don’t be surprised if the text is not perfectly grammatical, or if you find that some words are missing.
         Your task is to identify which emotion the author felt.
         """
@@ -337,7 +389,8 @@ def page_emotion():
         EMOTIONS,
         "emotion",
         text_id,
-        horizontal=False
+        horizontal=False,
+        required_id="emotion"
     )
 
     confidence = scale_question(
@@ -345,7 +398,8 @@ def page_emotion():
         "confidence",
         text_id,
         left_value="Not confident",
-        right_value="Very confident"
+        right_value="Very confident",
+        required_id="confidence"
     )
 
     # st.markdown(
@@ -360,12 +414,15 @@ def page_emotion():
 
     if st.button("Next"):
 
-        if not require([emotion,confidence]):
+        if not require({"emotion": emotion, "confidence": confidence}):
+            st.rerun()
             return
 
         save_survey()
 
         go("scroll_dummy")
+
+    render_validation_warning()
 
 # --------------------------------
 # PAGE: SCROLL RESET
@@ -438,6 +495,7 @@ def page_perspective():
     Why would another person annotate like that?
     </div>
     """, unsafe_allow_html=True)
+
     key_1 = "reason_1"
     key_2 = "reason_2"
     key_3 = "reason_3"
@@ -455,34 +513,35 @@ def page_perspective():
     options = [True, False]
     labels = {True: "Yes", False: "No"}
 
-    radio_question("The described event could evoke either of the emotions.", options, key_4, text_id=text_id)
+    radio_question("The described event could evoke either of the emotions.", options, key_4, text_id=text_id, required_id=key_4)
 
-    radio_question("Both emotions occurr at the same time.", options, key_10, text_id=text_id)
+    radio_question("Both emotions occurr at the same time.", options, key_10, text_id=text_id, required_id=key_10)
 
-    radio_question('Both assigned emotions are very similar to each other.', options, key_5, text_id=text_id)
+    radio_question('Both assigned emotions are very similar to each other.', options, key_5, text_id=text_id, required_id=key_5)
 
-    radio_question("The emotional tone shifts within the text, and I focused on a different segment than the other annotator.", options, key_1, text_id=text_id)
+    radio_question("The emotional tone shifts within the text, and I focused on a different segment than the other annotator.", options, key_1, text_id=text_id, required_id=key_1)
 
-    radio_question("The overall topic of the text aligns with one emotion, but the concrete event aligns with the other emotion (e.g., the overall topic is illness but the text expresses joy).", options, key_2, text_id=text_id)
+    radio_question("The overall topic of the text aligns with one emotion, but the concrete event aligns with the other emotion (e.g., the overall topic is illness but the text expresses joy).", options, key_2, text_id=text_id, required_id=key_2)
 
-    radio_question('The correct label is missing from the available options, so I had to choose the "least wrong" option.', options, key_6, text_id=text_id)
+    radio_question('The correct label is missing from the available options, so I had to choose the "least wrong" option. The available options are anger, boredom, disgust, fear, guilt, joy, pride, relief, sadness, shame, surprise and trust.', options, key_6, text_id=text_id, required_id=key_6)
 
-    radio_question("The text misses information that would clarify which emotion is correct.", options, key_3, text_id=text_id)
+    radio_question("The text misses information that would clarify which emotion is correct.", options, key_3, text_id=text_id, required_id=key_3)
 
-    radio_question(f'I accidentally picked the wrong emotion.', options, key_7, text_id=text_id)
+    radio_question(f'I accidentally picked the wrong emotion.', options, key_7, text_id=text_id, required_id=key_7)
 
-    radio_question(f'The label the other annotator picked is wrong.', options, key_12, text_id=text_id)
+    radio_question(f'The label the other annotator picked is wrong.', options, key_12, text_id=text_id, required_id=key_12)
 
-    radio_question('The disagreement between labels may come from different life experiences.', options, key_8, text_id=text_id)
+    radio_question('The disagreement between labels comes from different life experiences.', options, key_8, text_id=text_id, required_id=key_8)
 
-    radio_question('The disagreement between labels may reflect differences in personality.', options, key_9, text_id=text_id)
+    radio_question('The disagreement between labels reflects differences in personality.', options, key_9, text_id=text_id, required_id=key_9)
 
-    radio_question('The disagreement between labels may reflect different moral values.', options, key_11, text_id=text_id)
+    radio_question('The disagreement between labels reflects different moral values.', options, key_11, text_id=text_id, required_id=key_11)
 
     demo = text_question(
-        f"In your own words, describe what differences between you and the other annotator might explain why you chose {annotatated_emotion.lower()} and they chose {display_emotion}.",
+        f"Describe what differences between you and the other annotator might explain why you chose {annotatated_emotion.lower()} and they chose {display_emotion}.",
         "demo",
-        text_id
+        text_id,
+        required_id="demo"
     )
 
     ambiguity = scale_question(
@@ -490,7 +549,8 @@ def page_perspective():
         "ambiguity",
         text_id,
         left_value="Not ambiguous",
-        right_value="Very ambiguous"
+        right_value="Very ambiguous",
+        required_id="ambiguity"
     )
 
     difficulty = scale_question(
@@ -498,32 +558,56 @@ def page_perspective():
         "difficulty",
         text_id,
         left_value="Not difficult",
-        right_value="Very difficult"
+        right_value="Very difficult",
+        required_id="difficulty"
     )
 
     number = scale_question(
-        "How many different emotion interpretations of this text seem plausible to you?",
+        "How many different emotion labels seem plausible to you for the text? The available options are anger, boredom, disgust, fear, guilt, joy, pride, relief, sadness, shame, surprise and trust.",
         "number",
         text_id,
         left_value="Only one",
-        right_value="Five or more"
+        right_value="Five or more",
+        required_id="number"
     )
 
     other_info = text_question(
         f"What additional information would be necessary to be absolutely certain about the emotion?",
         "other_info",
-        text_id
+        text_id,
+        required_id="other_info"
     )
 
     reason = text_question(
         f"In your own words, explain why you chose {annotatated_emotion.lower()} rather than {display_emotion}.",
         "reason",
-        text_id
+        text_id,
+        required_id="reason"
     )
 
     if st.button("Next"):
 
-        if not require([reason,ambiguity,difficulty,other_info,number, demo]):
+        if not require({
+            "reason_1": st.session_state.survey["responses"][text_id].get("reason_1"),
+            "reason_2": st.session_state.survey["responses"][text_id].get("reason_2"),
+            "reason_3": st.session_state.survey["responses"][text_id].get("reason_3"),
+            "reason_4": st.session_state.survey["responses"][text_id].get("reason_4"),
+            "reason_5": st.session_state.survey["responses"][text_id].get("reason_5"),
+            "reason_6": st.session_state.survey["responses"][text_id].get("reason_6"),
+            "reason_7": st.session_state.survey["responses"][text_id].get("reason_7"),
+            "reason_8": st.session_state.survey["responses"][text_id].get("reason_8"),
+            "reason_9": st.session_state.survey["responses"][text_id].get("reason_9"),
+            "reason_10": st.session_state.survey["responses"][text_id].get("reason_10"),
+            "reason_11": st.session_state.survey["responses"][text_id].get("reason_11"),
+            "reason_12": st.session_state.survey["responses"][text_id].get("reason_12"),
+            "reason": reason,
+            "ambiguity": ambiguity,
+            "difficulty": difficulty,
+            "other_info": other_info,
+            "number": number,
+            "demo": demo,
+        }):
+            st.rerun()
             return
 
         save_survey()
@@ -534,6 +618,8 @@ def page_perspective():
             go("demographics")
         else:
             go("loop_dummy")
+
+    render_validation_warning()
 
 # --------------------------------
 # PAGE: LOOP DUMMY
@@ -553,16 +639,23 @@ def page_demographics():
 
     st.title("About You")
 
-    age = st.text_input("Age")
+    age = st.text_input(_label_for_required("Age", _should_mark_missing("age", st.session_state.get("age"))), key="age")
 
     gender = st.radio(
-        "With which gender do you identify?",
+        _label_for_required(
+            "With which gender do you identify?",
+            _should_mark_missing("gender", st.session_state.get("gender"))
+        ),
         ["Woman", "Man", "Gender Variant / Non-Conforming / Non-binary"],
+        key="gender",
         index=None
     )
 
     education = st.radio(
-        "What is the highest level of education you completed?",
+        _label_for_required(
+            "What is the highest level of education you completed?",
+            _should_mark_missing("education", st.session_state.get("education"))
+        ),
         [
             "No formal qualification", 
             "Secondary Education", 
@@ -570,13 +663,15 @@ def page_demographics():
             "Undegraduate degree (BA/BSc/other)", 
             "Graduate degree (MA/MSc/MPhil/other)", 
             "Doctorate degree (PhD/other)"],
+            key="education",
             index=None
         
     )
 
     if st.button("Continue"):
 
-        if not require([age,gender,education]):
+        if not require({"age": age, "gender": gender, "education": education}):
+            st.rerun()
             return
 
         st.session_state.survey["responses"]["age"] = age
@@ -586,6 +681,8 @@ def page_demographics():
         save_survey()
 
         go("feedback")
+
+    render_validation_warning()
 
 # --------------------------------
 # PAGE: FEEDBACK
