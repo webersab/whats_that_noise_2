@@ -4,6 +4,7 @@ import pandas as pd
 import json
 import os
 import time
+import html
 from datetime import datetime
 from texts import *
 import streamlit as st
@@ -69,6 +70,20 @@ st.markdown("""
         border-radius: 4px;
         font-family: 'Courier New', Courier, monospace; 
         font-size: 16px; 
+    }
+
+    /* Radio question spacing and required-label highlighting */
+    .radio-question-label {
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+    }
+
+    .radio-question-label.missing {
+        color: #d92c2c;
+    }
+
+    .question-after-spacing {
+        height: 1rem;
     }
     </style>
     """, unsafe_allow_html=True)
@@ -207,12 +222,14 @@ def radio_question(label,options,key,text_id, horizontal=True, required_id=None)
 
     state_key = f"{text_id}_{key}"
     current_value = st.session_state.get(state_key)
-    rendered_label = _label_for_required(
-        label,
-        _should_mark_missing(required_id, current_value)
-    )
+    is_missing = _should_mark_missing(required_id, current_value)
+    missing_class = " missing" if is_missing else ""
+    escaped_label = html.escape(label)
 
-    st.markdown(f"**{rendered_label}**")
+    st.markdown(
+        f"<div class='radio-question-label{missing_class}'>{escaped_label}</div>",
+        unsafe_allow_html=True
+    )
 
     val = st.radio(
         label,
@@ -220,8 +237,10 @@ def radio_question(label,options,key,text_id, horizontal=True, required_id=None)
         key=state_key,
         index=None,
         horizontal=horizontal,
-        label_visibility="hidden"
+        label_visibility="collapsed"
     )
+
+    st.markdown("<div class='question-after-spacing'></div>", unsafe_allow_html=True)
 
     bind_response(text_id,key,val)
 
@@ -444,7 +463,7 @@ def page_perspective_intro():
 
     st.write(
         """
-        Another annotator has read the same text, but disagreed with your emotion label, choosing a different label.
+        Another annotator has read the same text, but disagreed with your emotion label, choosing a different label than you did.
         Explain why you have chosen your answer and how you think the other annotator might have come to a different conclusion.
         """
     )
