@@ -290,12 +290,18 @@ def text_question(label,key,text_id, required_id=None):
 
     state_key = f"{text_id}_{key}"
     current_value = st.session_state.get(state_key)
-    rendered_label = _label_for_required(
-        label,
-        _should_mark_missing(required_id, current_value)
+    is_missing = _should_mark_missing(required_id, current_value)
+    missing_class = " missing" if is_missing else ""
+    escaped_label = html.escape(label)
+
+    st.markdown(
+        f"<div class='radio-question-label{missing_class}'>{escaped_label}</div>",
+        unsafe_allow_html=True
     )
 
-    val = st.text_area(rendered_label,key=state_key)
+    val = st.text_area(label, key=state_key, label_visibility="collapsed")
+
+    st.markdown("<div class='question-after-spacing'></div>", unsafe_allow_html=True)
 
     bind_response(text_id,key,val)
 
@@ -527,6 +533,7 @@ def page_perspective():
     key_10 = "reason_10"
     key_11 = "reason_11"
     key_12 = "reason_12"
+    key_13 = "attention_check"
 
     #def radio_question(label,options,key,text_id):
     options = [True, False]
@@ -548,6 +555,8 @@ def page_perspective():
 
     radio_question(f'I accidentally picked the wrong emotion.', options, key_7, text_id=text_id, required_id=key_7)
 
+    radio_question('This is an attention check question. Please select True.', options, key_13, text_id=text_id, required_id=key_13)
+
     radio_question(f'The label the other annotator picked is wrong.', options, key_12, text_id=text_id, required_id=key_12)
 
     radio_question('The disagreement between labels comes from different life experiences.', options, key_8, text_id=text_id, required_id=key_8)
@@ -557,7 +566,7 @@ def page_perspective():
     radio_question('The disagreement between labels reflects different moral values.', options, key_11, text_id=text_id, required_id=key_11)
 
     demo = text_question(
-        f"Describe what differences between you and the other annotator might explain why you chose {annotatated_emotion.lower()} and they chose {display_emotion}.",
+        f"Describe what personal differences between you and the other annotator might explain why you chose {annotatated_emotion.lower()} and they chose {display_emotion}.",
         "demo",
         text_id,
         required_id="demo"
@@ -711,7 +720,7 @@ def page_feedback():
 
     st.title("Feedback")
 
-    fb = st.text_area("Any comments?")
+    fb = st.text_area("Please help us improve by sharing any feedback you have about the survey. For example, were there any questions that were unclear to you? Was there anything that was difficult to understand? Do you have any suggestions for improvement?")
 
     if st.button("Finish"):
 
@@ -733,7 +742,7 @@ def page_end():
 
     st.link_button(
         "Return to Prolific",
-        "https://app.prolific.com/submissions/complete?cc=C7VK1WG5"
+        "https://app.prolific.com/submissions/complete?cc=C1NG6PQ8"
     )
 
 # --------------------------------
