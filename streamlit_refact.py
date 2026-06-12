@@ -565,12 +565,30 @@ def page_perspective():
 
     radio_question('The disagreement between labels reflects different moral values.', options, key_11, text_id=text_id, required_id=key_11)
 
-    demo = text_question(
-        f"Describe what personal differences between you and the other annotator might explain why you chose {annotatated_emotion.lower()} and they chose {display_emotion}.",
-        "demo",
-        text_id,
-        required_id="demo"
-    )
+    # demo = text_question(
+    #     f"Describe what personal differences between you and the other annotator might explain why you chose {annotatated_emotion.lower()} and they chose {display_emotion}.",
+    #     "demo",
+    #     text_id,
+    #     required_id="demo"
+    # )
+
+    plausible_options = [e for e in EMOTIONS if e.lower() != annotatated_emotion.lower()]
+    st.markdown("**Which of the following emotions seem plausible to you for the text, in addition to the one you chose?**")
+    plausible_emotions = []
+    num_cols = 4
+    rows = [plausible_options[i:i+num_cols] for i in range(0, len(plausible_options), num_cols)]
+    for row in rows:
+        cols = st.columns(num_cols)
+        for col, opt in zip(cols, row):
+            state_key_opt = f"{text_id}_plausible_{opt}"
+            if col.checkbox(opt, key=state_key_opt):
+                plausible_emotions.append(opt)
+    none_key = f"{text_id}_plausible_none"
+    if st.checkbox("No other emotions are plausible", key=none_key):
+        plausible_emotions = []
+        bind_response(text_id, "plausible_emotions", "none")
+    else:
+        bind_response(text_id, "plausible_emotions", plausible_emotions)
 
     ambiguity = scale_question(
         "How ambiguous is the text?",
@@ -581,23 +599,23 @@ def page_perspective():
         required_id="ambiguity"
     )
 
-    difficulty = scale_question(
-        "How difficult is the text to understand?",
-        "difficulty",
-        text_id,
-        left_value="Not difficult",
-        right_value="Very difficult",
-        required_id="difficulty"
-    )
+    # difficulty = scale_question(
+    #     "How difficult is the text to understand?",
+    #     "difficulty",
+    #     text_id,
+    #     left_value="Not difficult",
+    #     right_value="Very difficult",
+    #     required_id="difficulty"
+    # )
 
-    number = scale_question(
-        "How many different emotion labels seem plausible to you for the text? The available options are anger, boredom, disgust, fear, guilt, joy, pride, relief, sadness, shame, surprise and trust.",
-        "number",
-        text_id,
-        left_value="Only one",
-        right_value="Five or more",
-        required_id="number"
-    )
+    # number = scale_question(
+    #     "How many different emotion labels seem plausible to you for the text? The available options are anger, boredom, disgust, fear, guilt, joy, pride, relief, sadness, shame, surprise and trust.",
+    #     "number",
+    #     text_id,
+    #     left_value="Only one",
+    #     right_value="Five or more",
+    #     required_id="number"
+    # )
 
     other_info = text_question(
         f"What additional information would be necessary to be absolutely certain about the emotion?",
@@ -630,10 +648,10 @@ def page_perspective():
             "reason_12": st.session_state.survey["responses"][text_id].get("reason_12"),
             "reason": reason,
             "ambiguity": ambiguity,
-            "difficulty": difficulty,
+            # "difficulty": difficulty,
             "other_info": other_info,
-            "number": number,
-            "demo": demo,
+            # "number": number,
+            # "demo": demo,
         }):
             st.rerun()
             return
