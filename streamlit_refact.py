@@ -255,30 +255,26 @@ def scale_question(label, key, text_id, left_value, right_value, required_id=Non
         _should_mark_missing(required_id, current_value)
     )
 
-    # Center the whole block on the page
-    outer_left, outer_mid, outer_right = st.columns([1, 4, 1])
+    st.markdown(f"**{rendered_label}**")
 
-    with outer_mid:
-        st.markdown(f"**{rendered_label}**")
+    # Inner layout: anchors + scale
+    left, mid, right = st.columns([1, 3, 2])
 
-        # Inner layout: anchors + scale
-        left, mid, right = st.columns([1, 3, 1])
+    with left:
+        st.caption(left_value)
 
-        with left:
-            st.caption(left_value)
+    with mid:
+        val = st.radio(
+            label=label,
+            options=[1, 2, 3, 4, 5],
+            horizontal=True,
+            key=state_key,
+            index=None,
+            label_visibility="hidden"
+        )
 
-        with mid:
-            val = st.radio(
-                label=label,                 
-                options=[1, 2, 3, 4, 5],
-                horizontal=True,
-                key=state_key,
-                index=None,
-                label_visibility="hidden"
-            )
-
-        with right:
-            st.caption(right_value)
+    with right:
+        st.caption(right_value)
 
     if val is not None:
         bind_response(text_id, key, val)
@@ -534,6 +530,7 @@ def page_perspective():
     key_11 = "reason_11"
     key_12 = "reason_12"
     key_13 = "attention_check"
+    key_14 = "reason_14"
 
     #def radio_question(label,options,key,text_id):
     options = [True, False]
@@ -541,17 +538,19 @@ def page_perspective():
 
     radio_question("The described event could evoke either of the emotions.", options, key_4, text_id=text_id, required_id=key_4)
 
-    radio_question("Both emotions occurr at the same time.", options, key_10, text_id=text_id, required_id=key_10)
-
-    radio_question('Both assigned emotions are very similar to each other.', options, key_5, text_id=text_id, required_id=key_5)
+    radio_question("Both emotions occur at the same time.", options, key_10, text_id=text_id, required_id=key_10)
 
     radio_question("The emotional tone shifts within the text, and I focused on a different segment than the other annotator.", options, key_1, text_id=text_id, required_id=key_1)
 
     radio_question("The overall topic of the text aligns with one emotion, but the concrete event aligns with the other emotion (e.g., the overall topic is illness but the text expresses joy).", options, key_2, text_id=text_id, required_id=key_2)
 
+    radio_question('Both assigned emotions are very similar to each other.', options, key_5, text_id=text_id, required_id=key_5)
+
     radio_question('The correct label is missing from the available options, so I had to choose the "least wrong" option. The available options are anger, boredom, disgust, fear, guilt, joy, pride, relief, sadness, shame, surprise and trust.', options, key_6, text_id=text_id, required_id=key_6)
 
     radio_question("The text misses information that would clarify which emotion is correct.", options, key_3, text_id=text_id, required_id=key_3)
+    
+    radio_question("The text references a topic or entity that is not explained in the text and different context knowledge might lead to different interpretations.", options, key_14, text_id=text_id, required_id=key_14)
 
     radio_question(f'I accidentally picked the wrong emotion.', options, key_7, text_id=text_id, required_id=key_7)
 
