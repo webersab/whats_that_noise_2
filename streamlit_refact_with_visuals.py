@@ -187,25 +187,11 @@ def sample_posts():
 
     df = pd.read_csv(DATA_FILE)
 
-    # Count how many times each post has been used across all existing surveys
-    usage_counts = {}
-    if os.path.isdir(SURVEY_DIR):
-        for fname in os.listdir(SURVEY_DIR):
-            if fname.endswith(".json"):
-                fpath = os.path.join(SURVEY_DIR, fname)
-                try:
-                    with open(fpath) as f:
-                        survey = json.load(f)
-                    for post in survey.get("posts", []):
-                        tid = post.get("text_id")
-                        if tid is not None:
-                            usage_counts[tid] = usage_counts.get(tid, 0) + 1
-                except (json.JSONDecodeError, KeyError):
-                    pass
+    if "times_used" not in df.columns:
+        df["times_used"] = 0
 
-    # Only sample from posts used fewer than 3 times
     MAX_USES = 3
-    eligible = df[df["text_id"].apply(lambda tid: usage_counts.get(tid, 0) < MAX_USES)]
+    eligible = df[df["times_used"] < MAX_USES]
 
     if len(eligible) < SAMPLE_SIZE:
         raise ValueError(
@@ -214,6 +200,10 @@ def sample_posts():
 
     # sample() is without replacement by default, so no post appears twice in one survey
     sampled = eligible.sample(SAMPLE_SIZE)
+
+    # Increment times_used for the sampled rows and persist to disk
+    df.loc[sampled.index, "times_used"] += 1
+    df.to_csv(DATA_FILE, index=False)
 
     st.session_state.posts = sampled.to_dict("records")
 
