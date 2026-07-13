@@ -63,6 +63,7 @@ st.markdown("""
         padding: 18px;
         border-radius: 8px;
         margin-bottom: 25px;
+        color: #1a1a1a;
     }
 
     .backlit-green {
