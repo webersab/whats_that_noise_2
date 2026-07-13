@@ -100,6 +100,9 @@ DATA_FILE = "dataset/test_examples.csv"
 SURVEY_DIR = "user_data/surveys"
 SAMPLE_SIZE = 3
 
+# Set to False to show the questionnaire without visualizations next to radio buttons
+SHOW_VISUALS = False
+
 EMOTIONS = [
     "Anger","Boredom","Disgust","Fear",
     "Guilt","Joy","Pride","Relief",
@@ -546,6 +549,8 @@ def page_perspective_intro():
 
 def page_perspective():
 
+    _svg = (lambda p: p) if SHOW_VISUALS else (lambda p: None)
+
     posts = st.session_state.posts
     i = st.session_state.post_index
 
@@ -603,33 +608,33 @@ def page_perspective():
     options = [True, False]
     labels = {True: "Yes", False: "No"}
 
-    radio_question("The described event could evoke either of the emotions.", options, key_4, text_id=text_id, required_id=key_4, svg_path="visuals/Q1.svg")
+    radio_question("The described event could evoke either of the emotions.", options, key_4, text_id=text_id, required_id=key_4, svg_path=_svg("visuals/Q1.svg"))
 
-    radio_question("Both emotions occur at the same time.", options, key_10, text_id=text_id, required_id=key_10, svg_path="visuals/Q2.svg")
+    radio_question("Both emotions occur at the same time.", options, key_10, text_id=text_id, required_id=key_10, svg_path=_svg("visuals/Q2.svg"))
 
-    radio_question("The emotional tone shifts within the text, and I focused on a different segment than the other annotator.", options, key_1, text_id=text_id, required_id=key_1, svg_path="visuals/Q3.svg")
+    radio_question("The emotional tone shifts within the text, and I focused on a different segment than the other annotator.", options, key_1, text_id=text_id, required_id=key_1, svg_path=_svg("visuals/Q3.svg"))
 
-    radio_question("The overall topic of the text aligns with one emotion, but the concrete event aligns with the other emotion (e.g., the overall topic is illness but the text expresses joy).", options, key_2, text_id=text_id, required_id=key_2, svg_path="visuals/Q4.svg")
+    radio_question("The overall topic of the text aligns with one emotion, but the concrete event aligns with the other emotion (e.g., the overall topic is illness but the text expresses joy).", options, key_2, text_id=text_id, required_id=key_2, svg_path=_svg("visuals/Q4.svg"))
 
-    radio_question('Both assigned emotions are very similar to each other.', options, key_5, text_id=text_id, required_id=key_5, svg_path="visuals/Q5.svg")
+    radio_question('Both assigned emotions are very similar to each other.', options, key_5, text_id=text_id, required_id=key_5, svg_path=_svg("visuals/Q5.svg"))
 
-    radio_question('The correct label is missing from the available options, so I had to choose the "least wrong" option. The available options are anger, boredom, disgust, fear, guilt, joy, pride, relief, sadness, shame, surprise and trust.', options, key_6, text_id=text_id, required_id=key_6, svg_path="visuals/Q6.svg")
+    radio_question('The correct label is missing from the available options, so I had to choose the "least wrong" option. The available options are anger, boredom, disgust, fear, guilt, joy, pride, relief, sadness, shame, surprise and trust.', options, key_6, text_id=text_id, required_id=key_6, svg_path=_svg("visuals/Q6.svg"))
 
-    radio_question("The text misses information that would clarify which emotion is correct.", options, key_3, text_id=text_id, required_id=key_3, svg_path="visuals/Q7.svg")
+    radio_question("The text misses information that would clarify which emotion is correct.", options, key_3, text_id=text_id, required_id=key_3, svg_path=_svg("visuals/Q7.svg"))
     
-    radio_question("The text references a topic or entity that is not explained in the text and different context knowledge might lead to different interpretations.", options, key_14, text_id=text_id, required_id=key_14, svg_path="visuals/Q8.svg")
+    radio_question("The text references a topic or entity that is not explained in the text and different context knowledge might lead to different interpretations.", options, key_14, text_id=text_id, required_id=key_14, svg_path=_svg("visuals/Q8.svg"))
 
-    radio_question(f'I accidentally picked the wrong emotion.', options, key_7, text_id=text_id, required_id=key_7, svg_path="visuals/Q9.svg")
+    radio_question(f'I accidentally picked the wrong emotion.', options, key_7, text_id=text_id, required_id=key_7, svg_path=_svg("visuals/Q9.svg"))
 
-    radio_question('This is an attention check question. Please select True.', options, key_13, text_id=text_id, required_id=key_13, svg_path="visuals/Q10.svg")
+    radio_question('This is an attention check question. Please select True.', options, key_13, text_id=text_id, required_id=key_13, svg_path=_svg("visuals/Q10.svg"))
 
-    radio_question(f'The label the other annotator picked is wrong.', options, key_12, text_id=text_id, required_id=key_12, svg_path="visuals/Q11.svg")
+    radio_question(f'The label the other annotator picked is wrong.', options, key_12, text_id=text_id, required_id=key_12, svg_path=_svg("visuals/Q11.svg"))
 
-    radio_question('The disagreement between labels comes from different life experiences.', options, key_8, text_id=text_id, required_id=key_8, svg_path="visuals/Q12.svg")
+    radio_question('The disagreement between labels comes from different life experiences between me and the other annotator.', options, key_8, text_id=text_id, required_id=key_8, svg_path=_svg("visuals/Q12.svg"))
 
-    radio_question('The disagreement between labels reflects differences in personality.', options, key_9, text_id=text_id, required_id=key_9, svg_path="visuals/Q13.svg")
+    radio_question('The disagreement between labels reflects differences in personality between me and the other annotator.', options, key_9, text_id=text_id, required_id=key_9, svg_path=_svg("visuals/Q13.svg"))
 
-    radio_question('The disagreement between labels reflects different moral values.', options, key_11, text_id=text_id, required_id=key_11, svg_path="visuals/Q14.svg")
+    radio_question('The disagreement between labels reflects different moral values between me and the other annotator.', options, key_11, text_id=text_id, required_id=key_11, svg_path=_svg("visuals/Q14.svg"))
 
     # demo = text_question(
     #     f"Describe what personal differences between you and the other annotator might explain why you chose {annotatated_emotion.lower()} and they chose {display_emotion}.",
