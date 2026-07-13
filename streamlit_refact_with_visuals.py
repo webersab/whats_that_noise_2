@@ -9,7 +9,8 @@ import html
 from datetime import datetime
 from texts import *
 import streamlit as st
-import texts 
+import texts
+import filelock
 
 # scp streamlit_refact.py ba6jg5@141.13.235.94:/home/ba6jg5
 
@@ -97,6 +98,7 @@ st.markdown("""
 
 
 DATA_FILE = "dataset/test_examples.csv"
+DATA_FILE_LOCK = DATA_FILE + ".lock"
 SURVEY_DIR = "user_data/surveys"
 SAMPLE_SIZE = 3
 
@@ -188,25 +190,26 @@ def save_survey():
 
 def sample_posts():
 
-    df = pd.read_csv(DATA_FILE)
+    with filelock.FileLock(DATA_FILE_LOCK):
+        df = pd.read_csv(DATA_FILE)
 
-    if "times_used" not in df.columns:
-        df["times_used"] = 0
+        if "times_used" not in df.columns:
+            df["times_used"] = 0
 
-    MAX_USES = 3
-    eligible = df[df["times_used"] < MAX_USES]
+        MAX_USES = 3
+        eligible = df[df["times_used"] < MAX_USES]
 
-    if len(eligible) < SAMPLE_SIZE:
-        raise ValueError(
-            f"Not enough eligible posts: {len(eligible)} available, {SAMPLE_SIZE} required."
-        )
+        if len(eligible) < SAMPLE_SIZE:
+            raise ValueError(
+                f"Not enough eligible posts: {len(eligible)} available, {SAMPLE_SIZE} required."
+            )
 
-    # sample() is without replacement by default, so no post appears twice in one survey
-    sampled = eligible.sample(SAMPLE_SIZE)
+        # sample() is without replacement by default, so no post appears twice in one survey
+        sampled = eligible.sample(SAMPLE_SIZE)
 
-    # Increment times_used for the sampled rows and persist to disk
-    df.loc[sampled.index, "times_used"] += 1
-    df.to_csv(DATA_FILE, index=False)
+        # Increment times_used for the sampled rows and persist to disk
+        df.loc[sampled.index, "times_used"] += 1
+        df.to_csv(DATA_FILE, index=False)
 
     st.session_state.posts = sampled.to_dict("records")
 
