@@ -14,7 +14,7 @@ Max number of simultaneous participants: 10
 Recording ID: A question in my study
 Custom screening: no
 Completion path: Manual Review
-Screener: Representative sample?
+Screener: Custom
 Current country of residence: UK
 Nationality: UK
 First language: English
