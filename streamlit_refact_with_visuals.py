@@ -197,7 +197,7 @@ def sample_posts():
         if "times_used" not in df.columns:
             df["times_used"] = 0
 
-        MAX_USES = 3
+        MAX_USES = 100
         eligible = df[df["times_used"] < MAX_USES]
 
         if len(eligible) < SAMPLE_SIZE:
