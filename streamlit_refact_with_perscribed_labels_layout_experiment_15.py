@@ -431,7 +431,7 @@ def page_consent():
 
         st.title(study_data["welcome"])
         st.subheader(study_data["welcome_subheader"])
-        st.markdown(study_data["intro_text_3"])
+        st.markdown(study_data["intro_text_20"])
         st.divider()
         st.markdown(study_data["warning_text"])
         st.divider()
@@ -584,7 +584,7 @@ def page_perspective_intro():
             on texts where the emotion is not obvious. Different people can perceive the same event differently and therefore choose different emotion labels for the same text. 
             
             Now that you have completed the first part of the survey, we will ask you to take a birds-eye perspective.
-            Your task is now to read a new text and to explain why you think different people chose different emotion labels. You will do this for three texts in total.
+            Your task is now to read a new text and to explain why you think different people chose different emotion labels. You will do this for twenty texts in total.
             """
         )
 
@@ -943,7 +943,7 @@ def page_end():
 
         st.link_button(
             "Return to Prolific",
-            "https://app.prolific.com/submissions/complete?cc=CWKCE4LK"
+            "https://app.prolific.com/submissions/complete?cc=C16QGZDS"
         )
 
 # --------------------------------

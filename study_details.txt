@@ -1,15 +1,12 @@
 Study details
 
 Study name: Disagreement in Emotion Perception
-Study description: This study is part of a series of studies in which we aim to understand how people perceive emotions in text.
-
-In a previous survey, people described events that triggered a particular emotion in them. We'll ask you to annotate three texts written by participants in our previous survey with emotion labels, trying to reconstruct the emotion the original author is describing. You will then be asked for reasons why you chose your specific label and not a different one.
-
-Additionally, we will ask you for some demographic information about yourself: Your age, gender and education level.
+Study description: This study is part of a series of studies in which we aim to understand how people perceive emotions in text. In a previous survey, people described events that triggered a particular emotion in them. We'll ask you to annotate three texts written by participants in our previous survey, trying to explain why previous annotators came to different interpretations of the same text. Additionally, we will ask you for some demographic information about yourself: Your age, gender and education level.
 
 Data collection type: survey
 Device requ: Desktop
 Lables: Content warning sensitive topics
+Topics: Pregnancy, infidelity, death, COVID 19
 Max number of simultaneous participants: 10
 Recording ID: A question in my study
 Custom screening: no

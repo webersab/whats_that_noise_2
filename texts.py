@@ -1,6 +1,36 @@
 study_data = {
     "welcome": "Welcome to the Study:        Disagreement in Emotion Perception",
     "welcome_subheader": "Please read the following instructions very carefully.",
+        "intro_text_20": """
+        Dear participant,
+
+        Thank you for your interest in our study. This study is part of a series of studies in which we aim to understand how people perceive emotions in text. 
+
+        In a previous survey, people described events that triggered a particular emotion in them. We then asked a different group of people to
+        guess which emotion was expressed in the texts that the first group wrote. For some of the texts, people found it especially difficult to decide
+        which emotion was expressed. These are the texts we will focus on. In this study, we will ask you to provide explanations for why different people might
+        have different interpretations of the same text. 
+        
+        You will be presented with a text and two different emotion labels that were assigned to it by previous participants. 
+        Your task is to pick from a list of possible reasons for the different interpretations, and to provide your own explanation for why people might disagree about the emotion expressed in the text.
+        You will do this for 20 different texts.
+
+        Additionally, we will ask you for some demographic information about yourself. 
+
+        **Task Conditions**
+
+        The study should take you 20 minutes, and you will be rewarded with £16.95. Your participation is voluntary.
+
+        You must be at least 18 years old and a native speaker of English. Feel free to quit at any time without giving a reason (note that you won’t be paid in this case). You cannot use AI to help you complete the study. You will only be paid if you pass all attention checks, and your responses are complete and meaningful.
+
+        **Privacy**
+
+        The data we collect via this study will be used for research purposes. It will be made publicly available in anonymised form. We will write scientific publications about this study which may include examples from the collected data (also in anonymous form). Though we will endeavour to protect your privacy at all stages, please still avoid providing information that could identify you (such as names, contact details, etc.).
+
+        **Contact**
+
+        This study is run by Dr. Sabine Weber and Prof. Roman Klinger. If you have any questions, please email us at sabine.weber@uni-bamberg.de
+    """,
         "intro_text_3": """
         Dear participant,
 
