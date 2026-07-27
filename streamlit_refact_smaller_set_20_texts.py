@@ -758,7 +758,16 @@ def page_perspective():
 
         #radio_question('The disagreement between labels reflects different moral values between the annotators.', options, key_11, text_id=text_id, required_id=key_11, svg_path=_svg("visuals/Q14.svg"))
 
-        plausible_options = [e for e in EMOTIONS if e.lower() != annotatated_emotion.lower()]
+        confidence = scale_question(
+            "How confident are you in your judgement of the reasons for disagreement?",
+            "confidence",
+            text_id,
+            left_value="Not confident",
+            right_value="Very confident",
+            required_id="confidence"
+        )
+        
+        plausible_options = [e for e in EMOTIONS]
         st.markdown("**Which of the following emotions seem plausible to you for the text?**")
         plausible_emotions = []
         num_cols = 4
@@ -785,14 +794,7 @@ def page_perspective():
             required_id="ambiguity"
         )
 
-        confidence = scale_question(
-            "How confident are you in your judgement of the reasons for disagreement?",
-            "confidence",
-            text_id,
-            left_value="Not confident",
-            right_value="Very confident",
-            required_id="confidence"
-        )
+
 
         # other_info = text_question(
         #     f"What additional information would be necessary to be absolutely certain about the emotion?",
