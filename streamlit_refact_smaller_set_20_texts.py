@@ -736,7 +736,7 @@ def page_perspective():
 
         radio_question("The text misses information that would clarify which emotion is correct.", options, key_3, text_id=text_id, required_id=key_3, svg_path=_svg("visuals/Q7.svg"))
 
-        radio_question("The text references an entity that is not explained in the text and different context knowledge might lead to different interpretations (e.g. the name of a person or a reference to a previous post).", options, key_14, text_id=text_id, required_id=key_14, svg_path=_svg("visuals/Q8.svg"))
+        radio_question("The text references an entity that is not explained in the text (e.g. the name of a person or a reference to a previous post). Annotators chose different labels because they did not know what was meant.", options, key_14, text_id=text_id, required_id=key_14, svg_path=_svg("visuals/Q8.svg"))
 
         radio_question("Different emotions are expressed in different parts of the text (e.g. the text expresses fear in the beginning and relief in the end).", options, key_1, text_id=text_id, required_id=key_1, svg_path=_svg("visuals/Q3.svg"))
         

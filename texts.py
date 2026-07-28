@@ -19,7 +19,7 @@ study_data = {
 
         **Task Conditions**
 
-        The study should take you 20 minutes, and you will be rewarded with £4.23. Your participation is voluntary.
+        The study should take you 12 minutes, and you will be rewarded with £2.54. Your participation is voluntary.
 
         You must be at least 18 years old and a native speaker of English. Feel free to quit at any time without giving a reason (note that you won’t be paid in this case). You cannot use AI to help you complete the study. You will only be paid if you pass all attention checks, and your responses are complete and meaningful.
 
