@@ -1,0 +1,51 @@
+#independent
+
+Average per-label Macro F1 across folds:
+at the same time          0.823
+labels sim                0.612
+one after another         0.231
+miss info                 0.454
+reference                 0.068
+ann err                   0.052
+life exp                  0.408
+pers                      0.298
+values                    0.185
+
+#chain
+
+AVERAGE PER-LABEL MACRO F1
+at the same time          0.823
+labels sim                0.642
+one after another         0.368
+miss info                 0.473
+reference                 0.110
+ann err                   0.065
+life exp                  0.441
+pers                      0.363
+values                    0.244
+
+#hierarchical
+
+AVERAGE PER-LABEL MACRO F1
+at the same time          0.823
+labels sim                0.650
+one after another         0.369
+reference                 0.089
+ann err                   0.049
+miss info                 0.484
+life exp                  0.475
+pers                      0.325
+values                    0.229
+
+#rules
+
+AVERAGE PER-LABEL MACRO F1
+at the same time          0.261
+labels sim                0.253
+one after another         0.154
+miss info                 0.367
+reference                 0.069
+ann err                   0.114
+life exp                  0.368
+pers                      0.000
+values                    0.000

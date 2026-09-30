@@ -1,0 +1,204 @@
+hello
+Number of texts: 567
+
+Label distribution:
+at the same time           406
+labels sim                 255
+one after another           27
+reference                    8
+ann err                     16
+individual                 118
+
+======================================================================
+FOLD 1
+======================================================================
+Training chain position 1/6: at the same time
+Training chain position 2/6: labels sim
+Training chain position 3/6: one after another
+Training chain position 4/6: reference
+Training chain position 5/6: ann err
+Training chain position 6/6: individual
+
+OVERALL
+Macro F1: 0.370
+Micro F1: 0.645
+Weighted F1: 0.681
+Hamming loss: 0.212
+
+PER-LABEL F1
+at the same time          0.834
+labels sim                0.695
+one after another         0.200
+reference                 0.105
+ann err                   0.000
+individual                0.385
+
+THRESHOLDS
+at the same time          0.35
+labels sim                0.44
+one after another         0.59
+reference                 0.13
+ann err                   0.60
+individual                0.54
+
+======================================================================
+FOLD 2
+======================================================================
+Training chain position 1/6: at the same time
+Training chain position 2/6: labels sim
+Training chain position 3/6: one after another
+Training chain position 4/6: reference
+Training chain position 5/6: ann err
+Training chain position 6/6: individual
+
+OVERALL
+Macro F1: 0.472
+Micro F1: 0.687
+Weighted F1: 0.703
+Hamming loss: 0.208
+
+PER-LABEL F1
+at the same time          0.835
+labels sim                0.625
+one after another         0.833
+reference                 0.000
+ann err                   0.000
+individual                0.541
+
+THRESHOLDS
+at the same time          0.21
+labels sim                0.25
+one after another         0.60
+reference                 0.32
+ann err                   0.46
+individual                0.46
+
+======================================================================
+FOLD 3
+======================================================================
+Training chain position 1/6: at the same time
+Training chain position 2/6: labels sim
+Training chain position 3/6: one after another
+Training chain position 4/6: reference
+Training chain position 5/6: ann err
+Training chain position 6/6: individual
+
+OVERALL
+Macro F1: 0.425
+Micro F1: 0.612
+Weighted F1: 0.700
+Hamming loss: 0.277
+
+PER-LABEL F1
+at the same time          0.860
+labels sim                0.639
+one after another         0.286
+reference                 0.190
+ann err                   0.100
+individual                0.476
+
+THRESHOLDS
+at the same time          0.25
+labels sim                0.29
+one after another         0.74
+reference                 0.19
+ann err                   0.18
+individual                0.50
+
+======================================================================
+FOLD 4
+======================================================================
+Training chain position 1/6: at the same time
+Training chain position 2/6: labels sim
+Training chain position 3/6: one after another
+Training chain position 4/6: reference
+Training chain position 5/6: ann err
+Training chain position 6/6: individual
+
+OVERALL
+Macro F1: 0.388
+Micro F1: 0.640
+Weighted F1: 0.688
+Hamming loss: 0.251
+
+PER-LABEL F1
+at the same time          0.859
+labels sim                0.636
+one after another         0.286
+reference                 0.000
+ann err                   0.125
+individual                0.421
+
+THRESHOLDS
+at the same time          0.33
+labels sim                0.27
+one after another         0.57
+reference                 0.31
+ann err                   0.51
+individual                0.33
+
+======================================================================
+FOLD 5
+======================================================================
+Training chain position 1/6: at the same time
+Training chain position 2/6: labels sim
+Training chain position 3/6: one after another
+Training chain position 4/6: reference
+Training chain position 5/6: ann err
+Training chain position 6/6: individual
+
+OVERALL
+Macro F1: 0.351
+Micro F1: 0.581
+Weighted F1: 0.659
+Hamming loss: 0.280
+
+PER-LABEL F1
+at the same time          0.818
+labels sim                0.671
+one after another         0.222
+reference                 0.000
+ann err                   0.101
+individual                0.294
+
+THRESHOLDS
+at the same time          0.38
+labels sim                0.34
+one after another         0.49
+reference                 0.30
+ann err                   0.12
+individual                0.66
+
+======================================================================
+CLASSIFIER CHAIN SUMMARY
+======================================================================
+   fold  macro_f1  micro_f1  weighted_f1  hamming_loss                                       per_label_f1
+0     1  0.369836  0.645477     0.680564      0.211988  {'at the same time': 0.8342245989304813, 'labe...
+1     2  0.472321  0.687225     0.702734      0.207602  {'at the same time': 0.8350515463917526, 'labe...
+2     3  0.425342  0.611570     0.700071      0.277286  {'at the same time': 0.8602150537634409, 'labe...
+3     4  0.387804  0.639831     0.687973      0.250737  {'at the same time': 0.8586956521739131, 'labe...
+4     5  0.351102  0.581498     0.659095      0.280236  {'at the same time': 0.8176795580110497, 'labe...
+
+MEAN
+fold            3.000000
+macro_f1        0.401281
+micro_f1        0.633120
+weighted_f1     0.686087
+hamming_loss    0.245570
+dtype: float64
+
+STANDARD DEVIATION
+fold            1.581139
+macro_f1        0.048254
+micro_f1        0.039542
+weighted_f1     0.017573
+hamming_loss    0.034654
+dtype: float64
+
+AVERAGE PER-LABEL MACRO F1
+at the same time          0.841
+labels sim                0.653
+one after another         0.365
+reference                 0.059
+ann err                   0.065
+individual                0.423

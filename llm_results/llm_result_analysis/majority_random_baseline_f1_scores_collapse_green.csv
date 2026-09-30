@@ -1,0 +1,13 @@
+,majority_baseline_collapsed,random_baseline_collapsed
+either emo right,1.0,0.2857142857142857
+at the same time,1.0,0.375
+labels sim,1.0,0.4117647058823529
+one after another,1.0,0.3333333333333333
+topic vs. event,1.0,0.4117647058823529
+label miss,1.0,0.3333333333333333
+miss info,1.0,0.375
+reference,1.0,0.4117647058823529
+ann err,1.0,0.2857142857142857
+life exp,1.0,0.2857142857142857
+pers,1.0,0.2857142857142857
+values,1.0,0.3333333333333333

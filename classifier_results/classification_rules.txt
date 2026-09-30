@@ -1,0 +1,66 @@
+
+======================================================================
+RULE-BASED BASELINE
+======================================================================
+macro_f1                 : 0.165
+micro_f1                 : 0.221
+weighted_f1              : 0.233
+micro_precision          : 0.259
+micro_recall             : 0.192
+hamming_loss             : 0.285
+
+PER-LABEL RESULTS
+                         f1  precision    recall  gold_count  predicted_count
+at the same time   0.261242   1.000000  0.150246         406               61
+labels sim         0.253425   1.000000  0.145098         255               37
+one after another  0.153846   0.250000  0.111111          27               12
+miss info          0.366667   0.515625  0.284483         116               64
+reference          0.068966   0.036496  0.625000           8              137
+ann err            0.113990   0.062147  0.687500          16              177
+life exp           0.269231   0.183007  0.509091         110              306
+pers               0.000000   0.000000  0.000000          76                0
+values             0.000000   0.000000  0.000000          58                0
+
+PER-LABEL MACRO F1
+at the same time          0.261
+labels sim                0.253
+one after another         0.154
+miss info                 0.367
+reference                 0.069
+ann err                   0.114
+life exp                  0.269
+pers                      0.000
+values                    0.000
+
+RULE COVERAGE
+                   predicted_count  predicted_percentage
+life exp                       306             53.968254
+ann err                        177             31.216931
+reference                      137             24.162257
+miss info                       64             11.287478
+at the same time                61             10.758377
+labels sim                      37              6.525573
+one after another               12              2.116402
+pers                             0              0.000000
+values                           0              0.000000
+                                      hidden_emo_text                                     named_entities  reference
+0   I don't carry out with the plans I made from t...                                                 []          0
+1                               I am stressed at work                                                 []          0
+2   My husband talks about his business, which is ...                                                 []          0
+3   a person in a position of power at work called...                                                 []          0
+4   i was left told by my coach to play on defense...                                                 []          0
+5   I found out I wasnt pregnant after missing my ...            [{'text': '4 months', 'label': 'DATE'}]          0
+6   When certain committee members left the commit...                                                 []          0
+7   my organization told me they were sending me t...  [{'text': 'the Dominican Republic', 'label': '...          0
+8   I felt ... when I broke up with my ex boyfrien...                                                 []          0
+9                        I walked my dog this morning        [{'text': 'this morning', 'label': 'TIME'}]          0
+10  waiting at the dentist office because my appoi...                                                 []          0
+11           I felt ... when My neighbour moved house                                                 []          0
+12                     when taking the dog for a walk                                                 []          0
+13  I was doing homework at my desk today, because...               [{'text': 'today', 'label': 'DATE'}]          0
+14  I was listening to a financial planner explain...                                                 []          0
+15                        The last time I had to work                                                 []          0
+16           My partner moved out while I was at work                                                 []          0
+17              I didn't spend more time with my Dad.                                                 []          0
+18  I finally was told my leaving date for my curr...                                                 []          0
+19                     My biological mom got in touch                                                 []          0

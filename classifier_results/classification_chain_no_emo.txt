@@ -1,0 +1,255 @@
+hello
+Number of texts: 567
+
+Label distribution:
+at the same time           406
+labels sim                 255
+one after another           27
+miss info                  116
+reference                    8
+ann err                     16
+life exp                   110
+pers                        76
+values                      58
+
+======================================================================
+FOLD 1
+======================================================================
+Training chain position 1/9: at the same time
+Training chain position 2/9: labels sim
+Training chain position 3/9: one after another
+Training chain position 4/9: reference
+Training chain position 5/9: ann err
+Training chain position 6/9: miss info
+Training chain position 7/9: life exp
+Training chain position 8/9: pers
+Training chain position 9/9: values
+
+OVERALL
+Macro F1: 0.321
+Micro F1: 0.511
+Weighted F1: 0.563
+Hamming loss: 0.294
+
+PER-LABEL F1
+at the same time          0.782
+labels sim                0.617
+one after another         0.133
+miss info                 0.423
+reference                 0.085
+ann err                   0.000
+life exp                  0.433
+pers                      0.271
+values                    0.148
+
+THRESHOLDS
+at the same time          0.44
+labels sim                0.31
+one after another         0.52
+miss info                 0.47
+reference                 0.14
+ann err                   0.56
+life exp                  0.49
+pers                      0.42
+values                    0.51
+
+======================================================================
+FOLD 2
+======================================================================
+Training chain position 1/9: at the same time
+Training chain position 2/9: labels sim
+Training chain position 3/9: one after another
+Training chain position 4/9: reference
+Training chain position 5/9: ann err
+Training chain position 6/9: miss info
+Training chain position 7/9: life exp
+Training chain position 8/9: pers
+Training chain position 9/9: values
+
+OVERALL
+Macro F1: 0.303
+Micro F1: 0.510
+Weighted F1: 0.538
+Hamming loss: 0.275
+
+PER-LABEL F1
+at the same time          0.822
+labels sim                0.500
+one after another         0.182
+miss info                 0.244
+reference                 0.000
+ann err                   0.000
+life exp                  0.375
+pers                      0.373
+values                    0.233
+
+THRESHOLDS
+at the same time          0.35
+labels sim                0.40
+one after another         0.42
+miss info                 0.58
+reference                 0.46
+ann err                   0.49
+life exp                  0.49
+pers                      0.46
+values                    0.47
+
+======================================================================
+FOLD 3
+======================================================================
+Training chain position 1/9: at the same time
+Training chain position 2/9: labels sim
+Training chain position 3/9: one after another
+Training chain position 4/9: reference
+Training chain position 5/9: ann err
+Training chain position 6/9: miss info
+Training chain position 7/9: life exp
+Training chain position 8/9: pers
+Training chain position 9/9: values
+
+OVERALL
+Macro F1: 0.364
+Micro F1: 0.495
+Weighted F1: 0.613
+Hamming loss: 0.378
+
+PER-LABEL F1
+at the same time          0.840
+labels sim                0.622
+one after another         0.154
+miss info                 0.477
+reference                 0.000
+ann err                   0.067
+life exp                  0.500
+pers                      0.357
+values                    0.261
+
+THRESHOLDS
+at the same time          0.36
+labels sim                0.24
+one after another         0.59
+miss info                 0.40
+reference                 0.15
+ann err                   0.12
+life exp                  0.46
+pers                      0.56
+values                    0.27
+
+======================================================================
+FOLD 4
+======================================================================
+Training chain position 1/9: at the same time
+Training chain position 2/9: labels sim
+Training chain position 3/9: one after another
+Training chain position 4/9: reference
+Training chain position 5/9: ann err
+Training chain position 6/9: miss info
+Training chain position 7/9: life exp
+Training chain position 8/9: pers
+Training chain position 9/9: values
+
+OVERALL
+Macro F1: 0.304
+Micro F1: 0.514
+Weighted F1: 0.551
+Hamming loss: 0.284
+
+PER-LABEL F1
+at the same time          0.811
+labels sim                0.622
+one after another         0.135
+miss info                 0.348
+reference                 0.154
+ann err                   0.080
+life exp                  0.372
+pers                      0.211
+values                    0.000
+
+THRESHOLDS
+at the same time          0.39
+labels sim                0.26
+one after another         0.21
+miss info                 0.53
+reference                 0.28
+ann err                   0.40
+life exp                  0.54
+pers                      0.67
+values                    0.52
+
+======================================================================
+FOLD 5
+======================================================================
+Training chain position 1/9: at the same time
+Training chain position 2/9: labels sim
+Training chain position 3/9: one after another
+Training chain position 4/9: reference
+Training chain position 5/9: ann err
+Training chain position 6/9: miss info
+Training chain position 7/9: life exp
+Training chain position 8/9: pers
+Training chain position 9/9: values
+
+OVERALL
+Macro F1: 0.267
+Micro F1: 0.444
+Weighted F1: 0.542
+Hamming loss: 0.349
+
+PER-LABEL F1
+at the same time          0.835
+labels sim                0.603
+one after another         0.053
+miss info                 0.295
+reference                 0.000
+ann err                   0.078
+life exp                  0.256
+pers                      0.231
+values                    0.053
+
+THRESHOLDS
+at the same time          0.19
+labels sim                0.46
+one after another         0.35
+miss info                 0.47
+reference                 0.26
+ann err                   0.10
+life exp                  0.56
+pers                      0.60
+values                    0.45
+
+======================================================================
+CLASSIFIER CHAIN SUMMARY
+======================================================================
+   fold  macro_f1  micro_f1  weighted_f1  hamming_loss                                       per_label_f1
+0     1  0.321393  0.511254     0.563412      0.293720  {'at the same time': 0.7816091954022989, 'labe...
+1     2  0.303087  0.510490     0.538337      0.275320  {'at the same time': 0.8216216216216217, 'labe...
+2     3  0.364325  0.494737     0.613226      0.377581  {'at the same time': 0.8404255319148937, 'labe...
+3     4  0.303545  0.514286     0.550656      0.284169  {'at the same time': 0.8105263157894737, 'labe...
+4     5  0.267131  0.444444     0.542002      0.349066  {'at the same time': 0.8350515463917526, 'labe...
+
+MEAN
+fold            3.000000
+macro_f1        0.311896
+micro_f1        0.495042
+weighted_f1     0.561527
+hamming_loss    0.315971
+dtype: float64
+
+STANDARD DEVIATION
+fold            1.581139
+macro_f1        0.035321
+micro_f1        0.029292
+weighted_f1     0.030469
+hamming_loss    0.044861
+dtype: float64
+
+AVERAGE PER-LABEL MACRO F1
+at the same time          0.818
+labels sim                0.593
+one after another         0.131
+miss info                 0.357
+reference                 0.048
+ann err                   0.045
+life exp                  0.387
+pers                      0.289
+values                    0.139
