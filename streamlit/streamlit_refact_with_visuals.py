@@ -1,4 +1,5 @@
 from random import choice
+from numpy import sqrt
 import streamlit as st
 import pandas as pd
 import json
@@ -6,9 +7,10 @@ import os
 import time
 import html
 from datetime import datetime
-from texts import *
+from streamlit.texts import *
 import streamlit as st
-import texts 
+import streamlit.texts as texts
+import filelock
 
 # scp streamlit_refact.py ba6jg5@141.13.235.94:/home/ba6jg5
 
@@ -61,6 +63,7 @@ st.markdown("""
         padding: 18px;
         border-radius: 8px;
         margin-bottom: 25px;
+        color: #1a1a1a;
     }
 
     .backlit-green {
@@ -85,19 +88,56 @@ st.markdown("""
     .question-after-spacing {
         height: 1rem;
     }
+
+    /* Prevent Streamlit from clipping SVG images with rounded corners */
+    [data-testid="stImage"] img {
+        border-radius: 0 !important;
+        overflow: visible !important;
+    }
     </style>
     """, unsafe_allow_html=True)
 
 
 DATA_FILE = "dataset/test_examples.csv"
+DATA_FILE_LOCK = DATA_FILE + ".lock"
 SURVEY_DIR = "user_data/surveys"
 SAMPLE_SIZE = 3
+
+# Set to False to show the questionnaire without visualizations next to radio buttons
+SHOW_VISUALS = False
 
 EMOTIONS = [
     "Anger","Boredom","Disgust","Fear",
     "Guilt","Joy","Pride","Relief",
     "Sadness","Shame","Surprise","Trust"
 ]
+
+emotion_pos = {
+    "anger":    (-0.8,  0.8),
+    "boredom":  (-0.6, -0.8),
+    "disgust":  (-0.9,  0.3),
+    "fear":     (-0.9,  0.9),
+    "guilt":    (-0.7, -0.2),
+    "joy":      ( 0.9,  0.7),
+    "pride":    ( 0.8,  0.4),
+    "relief":   ( 0.6, -0.4),
+    "sadness":  (-0.8, -0.6),
+    "shame":    (-0.8, -0.3),
+    "surprise": ( 0.0,  0.8),
+    "trust":    ( 0.7, -0.1),
+}
+
+
+def emotion_distance(a, b):
+    x1, y1 = emotion_pos[a]
+    x2, y2 = emotion_pos[b]
+
+    max_dist = sqrt((2)**2 + (2)**2)
+
+    dist = sqrt((x1 - x2)**2 + (y1 - y2)**2)
+
+    return dist / max_dist
+
 
 # --------------------------------
 # SESSION INITIALIZATION
@@ -151,9 +191,26 @@ def save_survey():
 
 def sample_posts():
 
-    df = pd.read_csv(DATA_FILE)
+    with filelock.FileLock(DATA_FILE_LOCK):
+        df = pd.read_csv(DATA_FILE)
 
-    sampled = df.sample(SAMPLE_SIZE)
+        if "times_used" not in df.columns:
+            df["times_used"] = 0
+
+        MAX_USES = 100
+        eligible = df[df["times_used"] < MAX_USES]
+
+        if len(eligible) < SAMPLE_SIZE:
+            raise ValueError(
+                f"Not enough eligible posts: {len(eligible)} available, {SAMPLE_SIZE} required."
+            )
+
+        # sample() is without replacement by default, so no post appears twice in one survey
+        sampled = eligible.sample(SAMPLE_SIZE)
+
+        # Increment times_used for the sampled rows and persist to disk
+        df.loc[sampled.index, "times_used"] += 1
+        df.to_csv(DATA_FILE, index=False)
 
     st.session_state.posts = sampled.to_dict("records")
 
@@ -218,7 +275,7 @@ def render_validation_warning():
         st.warning("Please answer all required questions.")
 
 
-def radio_question(label,options,key,text_id, horizontal=True, required_id=None):
+def radio_question(label,options,key,text_id, horizontal=True, required_id=None, svg_path=None):
 
     state_key = f"{text_id}_{key}"
     current_value = st.session_state.get(state_key)
@@ -226,19 +283,36 @@ def radio_question(label,options,key,text_id, horizontal=True, required_id=None)
     missing_class = " missing" if is_missing else ""
     escaped_label = html.escape(label)
 
-    st.markdown(
-        f"<div class='radio-question-label{missing_class}'>{escaped_label}</div>",
-        unsafe_allow_html=True
-    )
-
-    val = st.radio(
-        label,
-        options,
-        key=state_key,
-        index=None,
-        horizontal=horizontal,
-        label_visibility="collapsed"
-    )
+    if svg_path is not None:
+        img_col, q_col = st.columns([1, 4])
+        with img_col:
+            st.image(svg_path)
+        with q_col:
+            st.markdown(
+                f"<div class='radio-question-label{missing_class}'>{escaped_label}</div>",
+                unsafe_allow_html=True
+            )
+            val = st.radio(
+                label,
+                options,
+                key=state_key,
+                index=None,
+                horizontal=horizontal,
+                label_visibility="collapsed"
+            )
+    else:
+        st.markdown(
+            f"<div class='radio-question-label{missing_class}'>{escaped_label}</div>",
+            unsafe_allow_html=True
+        )
+        val = st.radio(
+            label,
+            options,
+            key=state_key,
+            index=None,
+            horizontal=horizontal,
+            label_visibility="collapsed"
+        )
 
     st.markdown("<div class='question-after-spacing'></div>", unsafe_allow_html=True)
 
@@ -479,6 +553,8 @@ def page_perspective_intro():
 
 def page_perspective():
 
+    _svg = (lambda p: p) if SHOW_VISUALS else (lambda p: None)
+
     posts = st.session_state.posts
     i = st.session_state.post_index
 
@@ -493,10 +569,10 @@ def page_perspective():
     annotatated_emotion = st.session_state.survey["responses"][text_id]["emotion"]
     candidate_emotion = post["candidate_emotions"].strip("[]").replace("'", "").split(", ")
 
-    # choose a random candidate emotion that is different from the annotated emotion
-    display_emotion = choice([e for e in candidate_emotion if e != annotatated_emotion.lower()])
+    # use the emotion distance function to choose the most dissimilar emotion from the candidate emotions
+    display_emotion = max([e.lower() for e in candidate_emotion], key=lambda e: emotion_distance(e, annotatated_emotion.lower()))
 
-    # make sure it is not reloaded when the user changes the radio buttons
+    # make sure it is not reloaded when the user changes the radio button
     if f"display_emotion_{text_id}" not in st.session_state:
         st.session_state[f"display_emotion_{text_id}"] = display_emotion
     else:
@@ -536,33 +612,33 @@ def page_perspective():
     options = [True, False]
     labels = {True: "Yes", False: "No"}
 
-    radio_question("The described event could evoke either of the emotions.", options, key_4, text_id=text_id, required_id=key_4)
+    radio_question("The described event could evoke either of the emotions.", options, key_4, text_id=text_id, required_id=key_4, svg_path=_svg("visuals/Q1.svg"))
 
-    radio_question("Both emotions occur at the same time.", options, key_10, text_id=text_id, required_id=key_10)
+    radio_question("Both emotions occur at the same time.", options, key_10, text_id=text_id, required_id=key_10, svg_path=_svg("visuals/Q2.svg"))
 
-    radio_question("The emotional tone shifts within the text, and I focused on a different segment than the other annotator.", options, key_1, text_id=text_id, required_id=key_1)
+    radio_question("The emotional tone shifts within the text, and I focused on a different segment than the other annotator.", options, key_1, text_id=text_id, required_id=key_1, svg_path=_svg("visuals/Q3.svg"))
 
-    radio_question("The overall topic of the text aligns with one emotion, but the concrete event aligns with the other emotion (e.g., the overall topic is illness but the text expresses joy).", options, key_2, text_id=text_id, required_id=key_2)
+    radio_question("The overall topic of the text aligns with one emotion, but the concrete event aligns with the other emotion (e.g., the overall topic is illness but the text expresses joy).", options, key_2, text_id=text_id, required_id=key_2, svg_path=_svg("visuals/Q4.svg"))
 
-    radio_question('Both assigned emotions are very similar to each other.', options, key_5, text_id=text_id, required_id=key_5)
+    radio_question('Both assigned emotions are very similar to each other.', options, key_5, text_id=text_id, required_id=key_5, svg_path=_svg("visuals/Q5.svg"))
 
-    radio_question('The correct label is missing from the available options, so I had to choose the "least wrong" option. The available options are anger, boredom, disgust, fear, guilt, joy, pride, relief, sadness, shame, surprise and trust.', options, key_6, text_id=text_id, required_id=key_6)
+    radio_question('The correct label is missing from the available options, so I had to choose the "least wrong" option. The available options are anger, boredom, disgust, fear, guilt, joy, pride, relief, sadness, shame, surprise and trust.', options, key_6, text_id=text_id, required_id=key_6, svg_path=_svg("visuals/Q6.svg"))
 
-    radio_question("The text misses information that would clarify which emotion is correct.", options, key_3, text_id=text_id, required_id=key_3)
+    radio_question("The text misses information that would clarify which emotion is correct.", options, key_3, text_id=text_id, required_id=key_3, svg_path=_svg("visuals/Q7.svg"))
     
-    radio_question("The text references a topic or entity that is not explained in the text and different context knowledge might lead to different interpretations.", options, key_14, text_id=text_id, required_id=key_14)
+    radio_question("The text references a topic or entity that is not explained in the text and different context knowledge might lead to different interpretations.", options, key_14, text_id=text_id, required_id=key_14, svg_path=_svg("visuals/Q8.svg"))
 
-    radio_question(f'I accidentally picked the wrong emotion.', options, key_7, text_id=text_id, required_id=key_7)
+    radio_question(f'I accidentally picked the wrong emotion.', options, key_7, text_id=text_id, required_id=key_7, svg_path=_svg("visuals/Q9.svg"))
 
-    radio_question('This is an attention check question. Please select True.', options, key_13, text_id=text_id, required_id=key_13)
+    radio_question('This is an attention check question. Please select True.', options, key_13, text_id=text_id, required_id=key_13, svg_path=_svg("visuals/Q10.svg"))
 
-    radio_question(f'The label the other annotator picked is wrong.', options, key_12, text_id=text_id, required_id=key_12)
+    radio_question(f'The label the other annotator picked is wrong.', options, key_12, text_id=text_id, required_id=key_12, svg_path=_svg("visuals/Q11.svg"))
 
-    radio_question('The disagreement between labels comes from different life experiences.', options, key_8, text_id=text_id, required_id=key_8)
+    radio_question('The disagreement between labels comes from different life experiences between me and the other annotator.', options, key_8, text_id=text_id, required_id=key_8, svg_path=_svg("visuals/Q12.svg"))
 
-    radio_question('The disagreement between labels reflects differences in personality.', options, key_9, text_id=text_id, required_id=key_9)
+    radio_question('The disagreement between labels reflects differences in personality between me and the other annotator.', options, key_9, text_id=text_id, required_id=key_9, svg_path=_svg("visuals/Q13.svg"))
 
-    radio_question('The disagreement between labels reflects different moral values.', options, key_11, text_id=text_id, required_id=key_11)
+    radio_question('The disagreement between labels reflects different moral values between me and the other annotator.', options, key_11, text_id=text_id, required_id=key_11, svg_path=_svg("visuals/Q14.svg"))
 
     # demo = text_question(
     #     f"Describe what personal differences between you and the other annotator might explain why you chose {annotatated_emotion.lower()} and they chose {display_emotion}.",
@@ -739,7 +815,17 @@ def page_feedback():
 
     fb = st.text_area("Please help us improve by sharing any feedback you have about the survey. For example, were there any questions that were unclear to you? Was there anything that was difficult to understand? Do you have any suggestions for improvement?")
 
+    import random
+    if "captcha_nums" not in st.session_state:
+        st.session_state.captcha_nums = (random.randint(1, 9), random.randint(1, 9))
+    a, b = st.session_state.captcha_nums
+    captcha_answer = st.text_input(f"Anti-spam check: what is {a} + {b}?")
+
     if st.button("Finish"):
+
+        if captcha_answer.strip() != str(a + b):
+            st.error("Incorrect answer to the anti-spam check. Please try again.")
+            return
 
         st.session_state.survey["feedback"] = fb
         st.session_state.survey["end_time"] = str(datetime.now())
@@ -759,7 +845,7 @@ def page_end():
 
     st.link_button(
         "Return to Prolific",
-        "https://app.prolific.com/submissions/complete?cc=C1NG6PQ8"
+        "https://app.prolific.com/submissions/complete?cc=C10CZS7V"
     )
 
 # --------------------------------

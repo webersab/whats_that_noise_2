@@ -1,0 +1,210 @@
+Number of texts: 567
+
+Disagreement-label distribution:
+at the same time     406
+labels sim           255
+miss info            116
+life exp             110
+pers                  76
+values                58
+one after another     27
+ann err               16
+reference              8
+dtype: int64
+
+======================================================================
+FOLD 1
+======================================================================
+
+Overall performance:
+Macro F1:    0.350
+Micro F1:    0.530
+Weighted F1: 0.584
+Hamming loss: 0.277
+
+Per-label Macro F1:
+at the same time          0.785
+labels sim                0.635
+one after another         0.154
+miss info                 0.441
+reference                 0.082
+ann err                   0.000
+life exp                  0.469
+pers                      0.311
+values                    0.273
+
+Thresholds:
+at the same time          0.41
+labels sim                0.37
+one after another         0.51
+miss info                 0.52
+reference                 0.13
+ann err                   0.54
+life exp                  0.49
+pers                      0.49
+values                    0.44
+
+======================================================================
+FOLD 2
+======================================================================
+
+Overall performance:
+Macro F1:    0.352
+Micro F1:    0.579
+Weighted F1: 0.577
+Hamming loss: 0.210
+
+Per-label Macro F1:
+at the same time          0.832
+labels sim                0.540
+one after another         0.364
+miss info                 0.459
+reference                 0.000
+ann err                   0.000
+life exp                  0.359
+pers                      0.340
+values                    0.273
+
+Thresholds:
+at the same time          0.32
+labels sim                0.44
+one after another         0.50
+miss info                 0.49
+reference                 0.45
+ann err                   0.56
+life exp                  0.58
+pers                      0.49
+values                    0.60
+
+======================================================================
+FOLD 3
+======================================================================
+
+Overall performance:
+Macro F1:    0.397
+Micro F1:    0.514
+Weighted F1: 0.633
+Hamming loss: 0.348
+
+Per-label Macro F1:
+at the same time          0.844
+labels sim                0.654
+one after another         0.308
+miss info                 0.525
+reference                 0.057
+ann err                   0.058
+life exp                  0.542
+pers                      0.286
+values                    0.300
+
+Thresholds:
+at the same time          0.31
+labels sim                0.34
+one after another         0.60
+miss info                 0.42
+reference                 0.15
+ann err                   0.10
+life exp                  0.54
+pers                      0.66
+values                    0.31
+
+======================================================================
+FOLD 4
+======================================================================
+
+Overall performance:
+Macro F1:    0.376
+Micro F1:    0.563
+Weighted F1: 0.607
+Hamming loss: 0.254
+
+Per-label Macro F1:
+at the same time          0.845
+labels sim                0.614
+one after another         0.208
+miss info                 0.545
+reference                 0.200
+ann err                   0.125
+life exp                  0.475
+pers                      0.292
+values                    0.080
+
+Thresholds:
+at the same time          0.36
+labels sim                0.48
+one after another         0.30
+miss info                 0.47
+reference                 0.27
+ann err                   0.43
+life exp                  0.40
+pers                      0.45
+values                    0.50
+
+======================================================================
+FOLD 5
+======================================================================
+
+Overall performance:
+Macro F1:    0.264
+Micro F1:    0.454
+Weighted F1: 0.530
+Hamming loss: 0.315
+
+Per-label Macro F1:
+at the same time          0.809
+labels sim                0.617
+one after another         0.121
+miss info                 0.300
+reference                 0.000
+ann err                   0.075
+life exp                  0.194
+pers                      0.261
+values                    0.000
+
+Thresholds:
+at the same time          0.40
+labels sim                0.42
+one after another         0.35
+miss info                 0.56
+reference                 0.29
+ann err                   0.09
+life exp                  0.62
+pers                      0.62
+values                    0.51
+
+======================================================================
+CROSS-VALIDATION SUMMARY
+======================================================================
+   fold  macro_f1  micro_f1  weighted_f1  hamming_loss                                       per_label_f1
+0     1  0.349823  0.530278     0.584096      0.277295  {'at the same time': 0.7845303867403315, 'labe...
+1     2  0.351782  0.578740     0.577261      0.210423  {'at the same time': 0.8315789473684211, 'labe...
+2     3  0.397007  0.513736     0.632686      0.348083  {'at the same time': 0.84375, 'labels sim': 0....
+3     4  0.376094  0.562712     0.606863      0.253687  {'at the same time': 0.845360824742268, 'label...
+4     5  0.263965  0.453925     0.530179      0.314651  {'at the same time': 0.8087431693989071, 'labe...
+
+Mean:
+fold            3.000000
+macro_f1        0.347734
+micro_f1        0.527878
+weighted_f1     0.586217
+hamming_loss    0.280828
+dtype: float64
+
+Standard deviation:
+fold            1.581139
+macro_f1        0.050671
+micro_f1        0.048670
+weighted_f1     0.038114
+hamming_loss    0.053323
+dtype: float64
+
+Average per-label Macro F1 across folds:
+at the same time          0.823
+labels sim                0.612
+one after another         0.231
+miss info                 0.454
+reference                 0.068
+ann err                   0.052
+life exp                  0.408
+pers                      0.298
+values                    0.185

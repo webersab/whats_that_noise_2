@@ -1,0 +1,334 @@
+Number of texts: 500
+
+Label distribution:
+
+TEXTUAL REASONS
+  at the same time           202
+  labels sim                  96
+  one after another           19
+  reference                   70
+
+ANNOTATION PROBLEMS
+  ann err                    104
+
+ANNOTATOR DIFFERENCES
+  miss info                   38
+  life exp                    34
+  pers                        18
+  values                       6
+
+======================================================================
+FOLD 1
+======================================================================
+
+OVERALL
+Macro F1: 0.219
+Micro F1: 0.309
+Weighted F1: 0.362
+Hamming loss: 0.423
+Parent macro F1: 0.419
+Parent micro F1: 0.553
+
+GROUP RESULTS
+
+Textual reasons:
+  Macro F1: 0.314
+  Micro F1: 0.347
+
+Annotation problems:
+  Macro F1: 0.391
+  Micro F1: 0.400
+
+Annotator differences:
+  Macro F1: 0.099
+  Micro F1: 0.120
+
+PER-LABEL F1
+at the same time          0.586
+labels sim                0.294
+one after another         0.082
+reference                 0.293
+ann err                   0.318
+miss info                 0.214
+life exp                  0.000
+pers                      0.105
+values                    0.077
+
+THRESHOLDS
+Parent thresholds:
+textual                   0.31
+annotation                0.38
+annotator                 0.38
+Child thresholds:
+at the same time          0.05
+labels sim                0.24
+one after another         0.06
+reference                 0.19
+ann err                   0.05
+miss info                 0.28
+life exp                  0.32
+pers                      0.22
+values                    0.05
+
+======================================================================
+FOLD 2
+======================================================================
+
+OVERALL
+Macro F1: 0.277
+Micro F1: 0.321
+Weighted F1: 0.369
+Hamming loss: 0.371
+Parent macro F1: 0.529
+Parent micro F1: 0.602
+
+GROUP RESULTS
+
+Textual reasons:
+  Macro F1: 0.286
+  Micro F1: 0.328
+
+Annotation problems:
+  Macro F1: 0.261
+  Micro F1: 0.270
+
+Annotator differences:
+  Macro F1: 0.251
+  Micro F1: 0.286
+
+PER-LABEL F1
+at the same time          0.509
+labels sim                0.256
+one after another         0.068
+reference                 0.310
+ann err                   0.342
+miss info                 0.410
+life exp                  0.308
+pers                      0.160
+values                    0.125
+
+THRESHOLDS
+Parent thresholds:
+textual                   0.05
+annotation                0.27
+annotator                 0.38
+Child thresholds:
+at the same time          0.23
+labels sim                0.30
+one after another         0.11
+reference                 0.22
+ann err                   0.05
+miss info                 0.26
+life exp                  0.05
+pers                      0.21
+values                    0.18
+
+======================================================================
+FOLD 3
+======================================================================
+
+OVERALL
+Macro F1: 0.207
+Micro F1: 0.306
+Weighted F1: 0.325
+Hamming loss: 0.247
+Parent macro F1: 0.445
+Parent micro F1: 0.585
+
+GROUP RESULTS
+
+Textual reasons:
+  Macro F1: 0.221
+  Micro F1: 0.337
+
+Annotation problems:
+  Macro F1: 0.617
+  Micro F1: 0.750
+
+Annotator differences:
+  Macro F1: 0.148
+  Micro F1: 0.169
+
+PER-LABEL F1
+at the same time          0.523
+labels sim                0.205
+one after another         0.000
+reference                 0.154
+ann err                   0.390
+miss info                 0.211
+life exp                  0.182
+pers                      0.000
+values                    0.200
+
+THRESHOLDS
+Parent thresholds:
+textual                   0.43
+annotation                0.54
+annotator                 0.41
+Child thresholds:
+at the same time          0.24
+labels sim                0.31
+one after another         0.20
+reference                 0.27
+ann err                   0.05
+miss info                 0.26
+life exp                  0.37
+pers                      0.28
+values                    0.23
+
+======================================================================
+FOLD 4
+======================================================================
+
+OVERALL
+Macro F1: 0.145
+Micro F1: 0.320
+Weighted F1: 0.310
+Hamming loss: 0.264
+Parent macro F1: 0.362
+Parent micro F1: 0.670
+
+GROUP RESULTS
+
+Textual reasons:
+  Macro F1: 0.258
+  Micro F1: 0.372
+
+Annotation problems:
+  Macro F1: 0.552
+  Micro F1: 0.730
+
+Annotator differences:
+  Macro F1: 0.000
+  Micro F1: 0.000
+
+PER-LABEL F1
+at the same time          0.557
+labels sim                0.337
+one after another         0.000
+reference                 0.140
+ann err                   0.270
+miss info                 0.000
+life exp                  0.000
+pers                      0.000
+values                    0.000
+
+THRESHOLDS
+Parent thresholds:
+textual                   0.05
+annotation                0.54
+annotator                 0.53
+Child thresholds:
+at the same time          0.22
+labels sim                0.19
+one after another         0.21
+reference                 0.26
+ann err                   0.05
+miss info                 0.05
+life exp                  0.05
+pers                      0.27
+values                    0.23
+
+======================================================================
+FOLD 5
+======================================================================
+
+OVERALL
+Macro F1: 0.282
+Micro F1: 0.389
+Weighted F1: 0.423
+Hamming loss: 0.300
+Parent macro F1: 0.500
+Parent micro F1: 0.658
+
+GROUP RESULTS
+
+Textual reasons:
+  Macro F1: 0.330
+  Micro F1: 0.455
+
+Annotation problems:
+  Macro F1: 0.635
+  Micro F1: 0.730
+
+Annotator differences:
+  Macro F1: 0.193
+  Micro F1: 0.175
+
+PER-LABEL F1
+at the same time          0.609
+labels sim                0.340
+one after another         0.000
+reference                 0.370
+ann err                   0.449
+miss info                 0.182
+life exp                  0.235
+pers                      0.069
+values                    0.286
+
+THRESHOLDS
+Parent thresholds:
+textual                   0.39
+annotation                0.51
+annotator                 0.42
+Child thresholds:
+at the same time          0.05
+labels sim                0.16
+one after another         0.27
+reference                 0.24
+ann err                   0.05
+miss info                 0.05
+life exp                  0.05
+pers                      0.19
+values                    0.23
+
+======================================================================
+CROSS-VALIDATION SUMMARY
+======================================================================
+   fold  overall_macro_f1  overall_micro_f1  ...  annotator_macro_f1  hamming_loss                                       per_label_f1
+0     1          0.218921          0.308530  ...            0.099118      0.423333  {'at the same time': 0.5857142857142857, 'labe...
+1     2          0.276586          0.321138  ...            0.250737      0.371111  {'at the same time': 0.5094339622641509, 'labe...
+2     3          0.207214          0.306250  ...            0.148086      0.246667  {'at the same time': 0.5233644859813084, 'labe...
+3     4          0.144797          0.320000  ...            0.000000      0.264444  {'at the same time': 0.5565217391304348, 'labe...
+4     5          0.282280          0.389140  ...            0.192948      0.300000  {'at the same time': 0.609375, 'labels sim': 0...
+
+[5 rows x 12 columns]
+
+MEAN
+fold                   3.000000
+overall_macro_f1       0.225960
+overall_micro_f1       0.329012
+overall_weighted_f1    0.357908
+parent_macro_f1        0.451079
+parent_micro_f1        0.613748
+textual_macro_f1       0.281730
+textual_micro_f1       0.367917
+annotation_macro_f1    0.491239
+annotator_macro_f1     0.138178
+hamming_loss           0.321111
+dtype: float64
+
+STANDARD DEVIATION
+fold                   1.581139
+overall_macro_f1       0.056399
+overall_micro_f1       0.034265
+overall_weighted_f1    0.044034
+parent_macro_f1        0.066105
+parent_micro_f1        0.049292
+textual_macro_f1       0.043786
+textual_micro_f1       0.051510
+annotation_macro_f1    0.160544
+annotator_macro_f1     0.095376
+hamming_loss           0.074411
+dtype: float64
+
+AVERAGE PER-LABEL MACRO F1
+at the same time          0.557
+labels sim                0.286
+one after another         0.030
+reference                 0.253
+ann err                   0.354
+miss info                 0.203
+life exp                  0.145
+pers                      0.067
+values                    0.138

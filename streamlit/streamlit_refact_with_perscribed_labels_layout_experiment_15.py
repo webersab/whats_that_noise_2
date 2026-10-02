@@ -7,9 +7,9 @@ import os
 import time
 import html
 from datetime import datetime
-from texts import *
+from streamlit.texts import *
 import streamlit as st
-import texts
+import streamlit.texts as texts
 import filelock
 import streamlit.components.v1 as components
 

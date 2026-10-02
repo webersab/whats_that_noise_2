@@ -6,7 +6,7 @@ import random
 import json
 from PIL import Image
 import base64
-from texts import *
+from streamlit.texts import *
 import os
 import time
 import base64

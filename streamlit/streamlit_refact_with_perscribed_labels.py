@@ -7,9 +7,9 @@ import os
 import time
 import html
 from datetime import datetime
-from texts import *
+from streamlit.texts import *
 import streamlit as st
-import texts
+import streamlit.texts as texts
 import filelock
 
 # scp streamlit_refact.py ba6jg5@141.13.235.94:/home/ba6jg5
@@ -64,6 +64,9 @@ st.markdown("""
         border-radius: 8px;
         margin-bottom: 25px;
         color: #1a1a1a;
+        position: sticky;
+        top: 0;
+        z-index: 100;
     }
 
     .backlit-green {
@@ -98,7 +101,7 @@ st.markdown("""
     """, unsafe_allow_html=True)
 
 
-DATA_FILE = "dataset/test_examples.csv"
+DATA_FILE = "dataset/Crowdenvent/batches/batch_2.csv"
 DATA_FILE_LOCK = DATA_FILE + ".lock"
 SURVEY_DIR = "user_data/surveys"
 SAMPLE_SIZE = 3
@@ -153,7 +156,8 @@ def init_state():
         survey_path=None,
         prolific_id=None,
         validation_error=False,
-        missing_required_fields=[]
+        missing_required_fields=[],
+        scroll_target="perspective_intro"
     )
 
     for k,v in defaults.items():
@@ -406,7 +410,7 @@ def page_consent():
 
     st.title(study_data["welcome"])
     st.subheader(study_data["welcome_subheader"])
-    st.markdown(study_data["intro_text"])
+    st.markdown(study_data["intro_text_3"])
     st.divider()
     st.markdown(study_data["warning_text"])
     st.divider()
@@ -451,7 +455,11 @@ def page_intro():
 
     st.write(
         """
-        You will read short texts describing an event. We collected this text in a previous survey, where people described events that triggered a particular emotion in them.
+        This is a two-part survey. In the first part, you will learn about emotion classification. You will read a short text describing an event and identify which emotion the author felt.  
+        In the second part, you will take a birds-eye view and explain why different people might have chosen different emotion labels for the same text.
+        
+        On the next page you will start with the first part of the survey.
+        You will read a short text. We collected this text in a previous survey, where people described events that triggered a particular emotion in them.
         Don’t be surprised if the text is not perfectly grammatical, or if you find that some words are missing.
         Your task is to identify which emotion the author felt.
         """
@@ -475,7 +483,7 @@ def page_emotion():
     #st.markdown(post["hidden_emo_text"])
     st.markdown(f"""     
     The following text describes an event that occurred in the life of the author of the text:
-    <div class="argument-box">{post["hidden_emo_text"]}
+    <div class="argument-box">{"I picked the neighbor's flowers"}
     </div>
     """, unsafe_allow_html=True)
 
@@ -515,6 +523,7 @@ def page_emotion():
 
         save_survey()
 
+        st.session_state.scroll_target = "perspective_intro"
         go("scroll_dummy")
 
     render_validation_warning()
@@ -527,7 +536,7 @@ def page_scroll():
 
     time.sleep(0.15)
 
-    go("perspective_intro")
+    go(st.session_state.scroll_target)
 
 # --------------------------------
 # PAGE: INTRO PERSPECTIVE
@@ -539,8 +548,11 @@ def page_perspective_intro():
 
     st.write(
         """
-        Another annotator has read the same text, but disagreed with your emotion label, choosing a different label than you did.
-        Explain why you have chosen your answer and how you think the other annotator might have come to a different conclusion.
+        You might have noticed that it was not easy to identify the emotion the author felt. This survey specifically focuses
+        on texts where the emotion is not obvious. Different people can perceive the same event differently and therefore choose different emotion labels for the same text. 
+        
+        Now that you have completed the first part of the survey, we will ask you to take a birds-eye perspective.
+        Your task is now to read a new text and to explain why you think different people chose different emotion labels. You will do this for three texts in total.
         """
     )
 
@@ -566,30 +578,50 @@ def page_perspective():
 
     st.title(f"Example {i+1}/{len(posts)}")
 
-    annotatated_emotion = st.session_state.survey["responses"][text_id]["emotion"]
+    first_text_id = st.session_state.posts[0]["text_id"]
+    annotatated_emotion = st.session_state.survey["responses"].get(text_id, {}).get("emotion") \
+        or st.session_state.survey["responses"][first_text_id]["emotion"]
     candidate_emotion = post["candidate_emotions"].strip("[]").replace("'", "").split(", ")
 
+    candidate_lower = [e.lower() for e in candidate_emotion]
+
     # use the emotion distance function to choose the most dissimilar emotion from the candidate emotions
-    display_emotion = max([e.lower() for e in candidate_emotion], key=lambda e: emotion_distance(e, annotatated_emotion.lower()))
+    display_emotion = max(candidate_lower, key=lambda e: emotion_distance(e, annotatated_emotion.lower()))
+
+    # second emotion: most dissimilar from display_emotion
+    remaining = [e for e in candidate_lower if e != display_emotion]
+    second_emotion = max(remaining, key=lambda e: emotion_distance(e, display_emotion)) if remaining else display_emotion
 
     # make sure it is not reloaded when the user changes the radio button
     if f"display_emotion_{text_id}" not in st.session_state:
         st.session_state[f"display_emotion_{text_id}"] = display_emotion
+        st.session_state[f"second_emotion_{text_id}"] = second_emotion
     else:
         display_emotion = st.session_state[f"display_emotion_{text_id}"]
+        second_emotion = st.session_state[f"second_emotion_{text_id}"]
 
     # save display emotion with annotated answers in the survey data
+    if text_id not in st.session_state.survey["responses"]:
+        st.session_state.survey["responses"][text_id] = {}
     st.session_state.survey["responses"][text_id]["display_emotion"] = display_emotion
+    st.session_state.survey["responses"][text_id]["second_emotion"] = second_emotion
+
+    candidate_labels_html = (
+        f'<span class="backlit-green">{display_emotion}</span>'
+        f' and '
+        f'<span class="backlit-green">{second_emotion}</span>'
+    )
 
     st.markdown(f"""
     <div class="intro-box">
+    The annotators read the following text:
     <div class="argument-box">
     {post['hidden_emo_text']}
     </div>
     <br>
-    You chose <span class="backlit-green">{annotatated_emotion.lower()}</span>, while another annotator chose <span class="backlit-green">{display_emotion}</span>.
-    
-    Why would another person annotate like that?
+    The annotators chose the following labels: {candidate_labels_html} 
+
+    What are the possible reasons for choosing different labels? Please answer the following questions.
     </div>
     """, unsafe_allow_html=True)
 
@@ -608,47 +640,38 @@ def page_perspective():
     key_13 = "attention_check"
     key_14 = "reason_14"
 
-    #def radio_question(label,options,key,text_id):
     options = [True, False]
-    labels = {True: "Yes", False: "No"}
 
     radio_question("The described event could evoke either of the emotions.", options, key_4, text_id=text_id, required_id=key_4, svg_path=_svg("visuals/Q1.svg"))
 
-    radio_question("Both emotions occur at the same time.", options, key_10, text_id=text_id, required_id=key_10, svg_path=_svg("visuals/Q2.svg"))
+    radio_question("The emotions occur at the same time.", options, key_10, text_id=text_id, required_id=key_10, svg_path=_svg("visuals/Q2.svg"))
 
-    radio_question("The emotional tone shifts within the text, and I focused on a different segment than the other annotator.", options, key_1, text_id=text_id, required_id=key_1, svg_path=_svg("visuals/Q3.svg"))
+    radio_question("The emotional tone shifts within the text, and the annotators focused on different segments (e.g. the text expresses fear in the beginning and relief in the end).", options, key_1, text_id=text_id, required_id=key_1, svg_path=_svg("visuals/Q3.svg"))
 
-    radio_question("The overall topic of the text aligns with one emotion, but the concrete event aligns with the other emotion (e.g., the overall topic is illness but the text expresses joy).", options, key_2, text_id=text_id, required_id=key_2, svg_path=_svg("visuals/Q4.svg"))
+    radio_question("The overall topic of the text aligns with one emotion, but the concrete event aligns with another emotion (e.g., the overall topic is illness but the text expresses joy).", options, key_2, text_id=text_id, required_id=key_2, svg_path=_svg("visuals/Q4.svg"))
 
-    radio_question('Both assigned emotions are very similar to each other.', options, key_5, text_id=text_id, required_id=key_5, svg_path=_svg("visuals/Q5.svg"))
+    radio_question('The assigned emotions are very similar to each other.', options, key_5, text_id=text_id, required_id=key_5, svg_path=_svg("visuals/Q5.svg"))
 
-    radio_question('The correct label is missing from the available options, so I had to choose the "least wrong" option. The available options are anger, boredom, disgust, fear, guilt, joy, pride, relief, sadness, shame, surprise and trust.', options, key_6, text_id=text_id, required_id=key_6, svg_path=_svg("visuals/Q6.svg"))
+    radio_question('The correct label is missing from the available options, so the annotators had to choose the "least wrong" option. The available options are anger, boredom, disgust, fear, guilt, joy, pride, relief, sadness, shame, surprise and trust.', options, key_6, text_id=text_id, required_id=key_6, svg_path=_svg("visuals/Q6.svg"))
 
     radio_question("The text misses information that would clarify which emotion is correct.", options, key_3, text_id=text_id, required_id=key_3, svg_path=_svg("visuals/Q7.svg"))
-    
+
     radio_question("The text references a topic or entity that is not explained in the text and different context knowledge might lead to different interpretations.", options, key_14, text_id=text_id, required_id=key_14, svg_path=_svg("visuals/Q8.svg"))
 
-    radio_question(f'I accidentally picked the wrong emotion.', options, key_7, text_id=text_id, required_id=key_7, svg_path=_svg("visuals/Q9.svg"))
+    #radio_question(f'I accidentally picked the wrong emotion.', options, key_7, text_id=text_id, required_id=key_7, svg_path=_svg("visuals/Q9.svg"))
 
     radio_question('This is an attention check question. Please select True.', options, key_13, text_id=text_id, required_id=key_13, svg_path=_svg("visuals/Q10.svg"))
 
-    radio_question(f'The label the other annotator picked is wrong.', options, key_12, text_id=text_id, required_id=key_12, svg_path=_svg("visuals/Q11.svg"))
+    radio_question(f'One of the annotators picked a wrong label.', options, key_12, text_id=text_id, required_id=key_12, svg_path=_svg("visuals/Q11.svg"))
 
-    radio_question('The disagreement between labels comes from different life experiences between me and the other annotator.', options, key_8, text_id=text_id, required_id=key_8, svg_path=_svg("visuals/Q12.svg"))
+    radio_question('The disagreement between labels comes from different life experiences between the annotators.', options, key_8, text_id=text_id, required_id=key_8, svg_path=_svg("visuals/Q12.svg"))
 
-    radio_question('The disagreement between labels reflects differences in personality between me and the other annotator.', options, key_9, text_id=text_id, required_id=key_9, svg_path=_svg("visuals/Q13.svg"))
+    radio_question('The disagreement between labels reflects differences in personality between the annotators.', options, key_9, text_id=text_id, required_id=key_9, svg_path=_svg("visuals/Q13.svg"))
 
-    radio_question('The disagreement between labels reflects different moral values between me and the other annotator.', options, key_11, text_id=text_id, required_id=key_11, svg_path=_svg("visuals/Q14.svg"))
-
-    # demo = text_question(
-    #     f"Describe what personal differences between you and the other annotator might explain why you chose {annotatated_emotion.lower()} and they chose {display_emotion}.",
-    #     "demo",
-    #     text_id,
-    #     required_id="demo"
-    # )
+    radio_question('The disagreement between labels reflects different moral values between the annotators.', options, key_11, text_id=text_id, required_id=key_11, svg_path=_svg("visuals/Q14.svg"))
 
     plausible_options = [e for e in EMOTIONS if e.lower() != annotatated_emotion.lower()]
-    st.markdown("**Which of the following emotions seem plausible to you for the text, in addition to the one you chose?**")
+    st.markdown("**Which of the following emotions seem plausible to you for the text?**")
     plausible_emotions = []
     num_cols = 4
     rows = [plausible_options[i:i+num_cols] for i in range(0, len(plausible_options), num_cols)]
@@ -659,7 +682,7 @@ def page_perspective():
             if col.checkbox(opt, key=state_key_opt):
                 plausible_emotions.append(opt)
     none_key = f"{text_id}_plausible_none"
-    if st.checkbox("No other emotions are plausible", key=none_key):
+    if st.checkbox("None of the emotions are plausible", key=none_key):
         plausible_emotions = []
         bind_response(text_id, "plausible_emotions", "none")
     else:
@@ -674,24 +697,6 @@ def page_perspective():
         required_id="ambiguity"
     )
 
-    # difficulty = scale_question(
-    #     "How difficult is the text to understand?",
-    #     "difficulty",
-    #     text_id,
-    #     left_value="Not difficult",
-    #     right_value="Very difficult",
-    #     required_id="difficulty"
-    # )
-
-    # number = scale_question(
-    #     "How many different emotion labels seem plausible to you for the text? The available options are anger, boredom, disgust, fear, guilt, joy, pride, relief, sadness, shame, surprise and trust.",
-    #     "number",
-    #     text_id,
-    #     left_value="Only one",
-    #     right_value="Five or more",
-    #     required_id="number"
-    # )
-
     other_info = text_question(
         f"What additional information would be necessary to be absolutely certain about the emotion?",
         "other_info",
@@ -700,7 +705,7 @@ def page_perspective():
     )
 
     reason = text_question(
-        f"In your own words, explain why you chose {annotatated_emotion.lower()} rather than {display_emotion}.",
+        f"In your own words, explain why a person could have chosen {display_emotion} rather than {second_emotion}.",
         "reason",
         text_id,
         required_id="reason"
@@ -715,7 +720,7 @@ def page_perspective():
             "reason_4": st.session_state.survey["responses"][text_id].get("reason_4"),
             "reason_5": st.session_state.survey["responses"][text_id].get("reason_5"),
             "reason_6": st.session_state.survey["responses"][text_id].get("reason_6"),
-            "reason_7": st.session_state.survey["responses"][text_id].get("reason_7"),
+            #"reason_7": st.session_state.survey["responses"][text_id].get("reason_7"),
             "reason_8": st.session_state.survey["responses"][text_id].get("reason_8"),
             "reason_9": st.session_state.survey["responses"][text_id].get("reason_9"),
             "reason_10": st.session_state.survey["responses"][text_id].get("reason_10"),
@@ -723,10 +728,7 @@ def page_perspective():
             "reason_12": st.session_state.survey["responses"][text_id].get("reason_12"),
             "reason": reason,
             "ambiguity": ambiguity,
-            # "difficulty": difficulty,
             "other_info": other_info,
-            # "number": number,
-            # "demo": demo,
         }):
             st.rerun()
             return
@@ -748,9 +750,8 @@ def page_perspective():
 
 def page_loop():
 
-    time.sleep(0.2)
-
-    go("emotion_task")
+    st.session_state.scroll_target = "perspective"
+    go("scroll_dummy")
 
 # --------------------------------
 # PAGE: DEMOGRAPHICS
@@ -845,7 +846,7 @@ def page_end():
 
     st.link_button(
         "Return to Prolific",
-        "https://app.prolific.com/submissions/complete?cc=C10CZS7V"
+        "https://app.prolific.com/submissions/complete?cc=CWKCE4LK"
     )
 
 # --------------------------------

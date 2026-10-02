@@ -7,9 +7,9 @@ import os
 import time
 import html
 from datetime import datetime
-from texts import *
+from streamlit.texts import *
 import streamlit as st
-import texts
+import streamlit.texts as texts
 import filelock
 import streamlit.components.v1 as components
 
@@ -109,10 +109,10 @@ st.markdown("""
     """, unsafe_allow_html=True)
 
 
-DATA_FILE = "dataset/Crowdenvent/batches/batch_20_texts.csv"
+DATA_FILE = "dataset/Crowdenvent/batches/batch_2.csv"
 DATA_FILE_LOCK = DATA_FILE + ".lock"
 SURVEY_DIR = "user_data/surveys"
-SAMPLE_SIZE = 20
+SAMPLE_SIZE = 3
 
 # Set to False to show the questionnaire without visualizations next to radio buttons
 SHOW_VISUALS = False
@@ -208,8 +208,6 @@ def sample_posts():
 
         if "times_used" not in df.columns:
             df["times_used"] = 0
-        else:
-            df["times_used"] = df["times_used"].fillna(0)
 
         MAX_USES = 100
         eligible = df[df["times_used"] < MAX_USES]
@@ -426,33 +424,30 @@ def require(values_by_field):
 
 def page_consent():
 
-    _, col, _ = st.columns([1, 4, 1])
-    with col:
+    st.title(study_data["welcome"])
+    st.subheader(study_data["welcome_subheader"])
+    st.markdown(study_data["intro_text_3"])
+    st.divider()
+    st.markdown(study_data["warning_text"])
+    st.divider()
 
-        st.title(study_data["welcome"])
-        st.subheader(study_data["welcome_subheader"])
-        st.markdown(study_data["intro_text_20"])
-        st.divider()
-        st.markdown(study_data["warning_text"])
-        st.divider()
+    agree = st.checkbox("I agree to participate")
 
-        agree = st.checkbox("I agree to participate")
+    if agree:
 
-        if agree:
+        pid = st.text_input("Prolific ID")
 
-            pid = st.text_input("Prolific ID")
+        if st.button("Continue"):
 
-            if st.button("Continue"):
+            if not pid:
+                st.error("Please enter your Prolific ID")
+                return
 
-                if not pid:
-                    st.error("Please enter your Prolific ID")
-                    return
+            st.session_state.prolific_id = pid
 
-                st.session_state.prolific_id = pid
+            st.session_state.survey["start_time"] = str(datetime.now())
 
-                st.session_state.survey["start_time"] = str(datetime.now())
-
-                go("load")
+            go("load")
 
 # --------------------------------
 # PAGE: LOAD
@@ -460,9 +455,7 @@ def page_consent():
 
 def page_load():
 
-    _, col, _ = st.columns([1, 4, 1])
-    with col:
-        st.title("Preparing Survey")
+    st.title("Preparing Survey")
 
     create_survey_file()
 
@@ -474,25 +467,22 @@ def page_load():
 
 def page_intro():
 
-    _, col, _ = st.columns([1, 4, 1])
-    with col:
+    st.title("Task Introduction")
 
-        st.title("Task Introduction")
+    st.write(
+        """
+        This is a two-part survey. In the first part, you will learn about emotion classification. You will read a short text describing an event and identify which emotion the author felt.  
+        In the second part, you will take a birds-eye view and explain why different people might have chosen different emotion labels for the same text.
+        
+        On the next page you will start with the first part of the survey.
+        You will read a short text. We collected this text in a previous survey, where people described events that triggered a particular emotion in them.
+        Don’t be surprised if the text is not perfectly grammatical, or if you find that some words are missing.
+        Your task is to identify which emotion the author felt.
+        """
+    )
 
-        st.write(
-            """
-            This is a two-part survey. In the first part, you will learn about emotion classification. You will read a short text describing an event and identify which emotion the author felt.  
-            In the second part, you will take a birds-eye view and explain why different people might have chosen different emotion labels for the same text.
-            
-            On the next page you will start with the first part of the survey.
-            You will read a short text. We collected this text in a previous survey, where people described events that triggered a particular emotion in them.
-            Don't be surprised if the text is not perfectly grammatical, or if you find that some words are missing.
-            Your task is to identify which emotion the author felt.
-            """
-        )
-
-        if st.button("Start"):
-            go("emotion_task")
+    if st.button("Start"):
+        go("emotion_task")
 
 # --------------------------------
 # PAGE: EMOTION TASK
@@ -504,58 +494,55 @@ def page_emotion():
 
     text_id = post["text_id"]
 
-    _, col, _ = st.columns([1, 4, 1])
-    with col:
+    st.title("Emotion Annotation")
 
-        st.title("Emotion Annotation")
+    #st.markdown(post["hidden_emo_text"])
+    st.markdown(f"""     
+    The following text describes an event that occurred in the life of the author of the text:
+    <div class="argument-box">{"I picked the neighbor's flowers"}
+    </div>
+    """, unsafe_allow_html=True)
 
-        #st.markdown(post["hidden_emo_text"])
-        st.markdown(f"""     
-        The following text describes an event that occurred in the life of the author of the text:
-        <div class="argument-box">{"I picked the neighbor's flowers"}
-        </div>
-        """, unsafe_allow_html=True)
+    emotion = radio_question(
+        "Which emotion did the author feel?",
+        EMOTIONS,
+        "emotion",
+        text_id,
+        horizontal=False,
+        required_id="emotion"
+    )
 
-        emotion = radio_question(
-            "Which emotion did the author feel?",
-            EMOTIONS,
-            "emotion",
-            text_id,
-            horizontal=False,
-            required_id="emotion"
-        )
+    confidence = scale_question(
+        "How confident are you?",
+        "confidence",
+        text_id,
+        left_value="Not confident",
+        right_value="Very confident",
+        required_id="confidence"
+    )
 
-        confidence = scale_question(
-            "How confident are you?",
-            "confidence",
-            text_id,
-            left_value="Not confident",
-            right_value="Very confident",
-            required_id="confidence"
-        )
+    # st.markdown(
+    # """
+    # <div style="display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:-8px;">
+    #     <span>Not confident</span>
+    #     <span>Very confident</span>
+    # </div>
+    # """,
+    # unsafe_allow_html=True
+    # )
 
-        # st.markdown(
-        # """
-        # <div style="display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:-8px;">
-        #     <span>Not confident</span>
-        #     <span>Very confident</span>
-        # </div>
-        # """,
-        # unsafe_allow_html=True
-        # )
+    if st.button("Next"):
 
-        if st.button("Next"):
+        if not require({"emotion": emotion, "confidence": confidence}):
+            st.rerun()
+            return
 
-            if not require({"emotion": emotion, "confidence": confidence}):
-                st.rerun()
-                return
+        save_survey()
 
-            save_survey()
+        st.session_state.scroll_target = "perspective_intro"
+        go("scroll_dummy")
 
-            st.session_state.scroll_target = "perspective_intro"
-            go("scroll_dummy")
-
-        render_validation_warning()
+    render_validation_warning()
 
 # --------------------------------
 # PAGE: SCROLL RESET
@@ -573,23 +560,20 @@ def page_scroll():
 
 def page_perspective_intro():
 
-    _, col, _ = st.columns([1, 4, 1])
-    with col:
+    st.title("Perspective Taking")
 
-        st.title("Perspective Taking")
+    st.write(
+        """
+        You might have noticed that it was not easy to identify the emotion the author felt. This survey specifically focuses
+        on texts where the emotion is not obvious. Different people can perceive the same event differently and therefore choose different emotion labels for the same text. 
+        
+        Now that you have completed the first part of the survey, we will ask you to take a birds-eye perspective.
+        Your task is now to read a new text and to explain why you think different people chose different emotion labels. You will do this for three texts in total.
+        """
+    )
 
-        st.write(
-            """
-            You might have noticed that it was not easy to identify the emotion the author felt. This survey specifically focuses
-            on texts where the emotion is not obvious. Different people can perceive the same event differently and therefore choose different emotion labels for the same text. 
-            
-            Now that you have completed the first part of the survey, we will ask you to take a birds-eye perspective.
-            Your task is now to read a new text and to explain why you think different people chose different emotion labels. You will do this for twenty texts in total.
-            """
-        )
-
-        if st.button("Continue"):
-            go("perspective")
+    if st.button("Continue"):
+        go("perspective")
 
 # --------------------------------
 # PAGE: PERSPECTIVE TASK
@@ -730,44 +714,35 @@ def page_perspective():
 
         options = [True, False]
 
-        radio_question(f'Only one of the two emotions is plausible. One of the annotators picked a wrong label.', options, key_12, text_id=text_id, required_id=key_12, svg_path=_svg("visuals/Q11.svg"))
+        radio_question("The described event could evoke either of the emotions.", options, key_4, text_id=text_id, required_id=key_4, svg_path=_svg("visuals/Q1.svg"))
+
+        radio_question("The emotions occur simultaneously.", options, key_10, text_id=text_id, required_id=key_10, svg_path=_svg("visuals/Q2.svg"))
+
+        radio_question("The emotional tone shifts within the text, and the annotators focused on different segments (e.g. the text expresses fear in the beginning and relief in the end).", options, key_1, text_id=text_id, required_id=key_1, svg_path=_svg("visuals/Q3.svg"))
+
+        radio_question("The overall topic of the text aligns with one emotion, but the concrete event aligns with another emotion (e.g., the overall topic is illness but the text expresses joy).", options, key_2, text_id=text_id, required_id=key_2, svg_path=_svg("visuals/Q4.svg"))
+
+        radio_question('The assigned emotions are very similar to each other.', options, key_5, text_id=text_id, required_id=key_5, svg_path=_svg("visuals/Q5.svg"))
 
         radio_question('The correct label is missing from the available options, so the annotators had to choose the "least wrong" option. The available options are anger, boredom, disgust, fear, guilt, joy, pride, relief, sadness, shame, surprise and trust.', options, key_6, text_id=text_id, required_id=key_6, svg_path=_svg("visuals/Q6.svg"))
 
         radio_question("The text misses information that would clarify which emotion is correct.", options, key_3, text_id=text_id, required_id=key_3, svg_path=_svg("visuals/Q7.svg"))
 
-        radio_question("The text references an entity that is not explained in the text (e.g. the name of a person or a reference to a previous post). Annotators chose different labels because they did not know what was meant.", options, key_14, text_id=text_id, required_id=key_14, svg_path=_svg("visuals/Q8.svg"))
-
-        radio_question("Different emotions are expressed in different parts of the text (e.g. the text expresses fear in the beginning and relief in the end).", options, key_1, text_id=text_id, required_id=key_1, svg_path=_svg("visuals/Q3.svg"))
-        
-        radio_question("The emotions occur simultaneously.", options, key_10, text_id=text_id, required_id=key_10, svg_path=_svg("visuals/Q2.svg"))
-        
-        radio_question("The text could reasonably be interpreted as expressing either emotion.", options, key_4, text_id=text_id, required_id=key_4, svg_path=_svg("visuals/Q1.svg"))
-
-        #radio_question("The overall topic of the text aligns with one emotion, but the concrete event aligns with another emotion (e.g., the overall topic is illness but the text expresses joy).", options, key_2, text_id=text_id, required_id=key_2, svg_path=_svg("visuals/Q4.svg"))
-
-        #radio_question('The assigned emotions are very similar to each other.', options, key_5, text_id=text_id, required_id=key_5, svg_path=_svg("visuals/Q5.svg"))
+        radio_question("The text references an entity that is not explained in the text and different context knowledge might lead to different interpretations (e.g. the name of a person or a reference to a previous post).", options, key_14, text_id=text_id, required_id=key_14, svg_path=_svg("visuals/Q8.svg"))
 
         #radio_question(f'I accidentally picked the wrong emotion.', options, key_7, text_id=text_id, required_id=key_7, svg_path=_svg("visuals/Q9.svg"))
 
         radio_question('This is an attention check question. Please select True.', options, key_13, text_id=text_id, required_id=key_13, svg_path=_svg("visuals/Q10.svg"))
 
-        radio_question('The disagreement is primarily due to differences in annotators\' backgrounds, personalities, or values.', options, key_8, text_id=text_id, required_id=key_8, svg_path=_svg("visuals/Q12.svg"))
+        radio_question(f'One of the annotators picked a wrong label.', options, key_12, text_id=text_id, required_id=key_12, svg_path=_svg("visuals/Q11.svg"))
 
-        #radio_question('The disagreement between labels reflects differences in personality between the annotators.', options, key_9, text_id=text_id, required_id=key_9, svg_path=_svg("visuals/Q13.svg"))
+        radio_question('The disagreement between labels reflects different life experiences between the annotators.', options, key_8, text_id=text_id, required_id=key_8, svg_path=_svg("visuals/Q12.svg"))
 
-        #radio_question('The disagreement between labels reflects different moral values between the annotators.', options, key_11, text_id=text_id, required_id=key_11, svg_path=_svg("visuals/Q14.svg"))
+        radio_question('The disagreement between labels reflects differences in personality between the annotators.', options, key_9, text_id=text_id, required_id=key_9, svg_path=_svg("visuals/Q13.svg"))
 
-        confidence = scale_question(
-            "How confident are you in your judgement of the reasons for disagreement?",
-            "confidence",
-            text_id,
-            left_value="Not confident",
-            right_value="Very confident",
-            required_id="confidence"
-        )
-        
-        plausible_options = [e for e in EMOTIONS]
+        radio_question('The disagreement between labels reflects different moral values between the annotators.', options, key_11, text_id=text_id, required_id=key_11, svg_path=_svg("visuals/Q14.svg"))
+
+        plausible_options = [e for e in EMOTIONS if e.lower() != annotatated_emotion.lower()]
         st.markdown("**Which of the following emotions seem plausible to you for the text?**")
         plausible_emotions = []
         num_cols = 4
@@ -794,44 +769,38 @@ def page_perspective():
             required_id="ambiguity"
         )
 
+        other_info = text_question(
+            f"What additional information would be necessary to be absolutely certain about the emotion?",
+            "other_info",
+            text_id,
+            required_id="other_info"
+        )
 
-
-        # other_info = text_question(
-        #     f"What additional information would be necessary to be absolutely certain about the emotion?",
-        #     "other_info",
-        #     text_id,
-        #     required_id="other_info"
-        # )
-
-        # reason = text_question(
-        #     f"In your own words, explain why a person could have chosen {display_emotion} rather than {second_emotion}.",
-        #     "reason",
-        #     text_id,
-        #     required_id="reason"
-        # )
+        reason = text_question(
+            f"In your own words, explain why a person could have chosen {display_emotion} rather than {second_emotion}.",
+            "reason",
+            text_id,
+            required_id="reason"
+        )
 
         if st.button("Next"):
 
             if not require({
                 "reason_1": st.session_state.survey["responses"][text_id].get("reason_1"),
-                #"reason_2": st.session_state.survey["responses"][text_id].get("reason_2"),
+                "reason_2": st.session_state.survey["responses"][text_id].get("reason_2"),
                 "reason_3": st.session_state.survey["responses"][text_id].get("reason_3"),
                 "reason_4": st.session_state.survey["responses"][text_id].get("reason_4"),
-                #"reason_5": st.session_state.survey["responses"][text_id].get("reason_5"),
+                "reason_5": st.session_state.survey["responses"][text_id].get("reason_5"),
                 "reason_6": st.session_state.survey["responses"][text_id].get("reason_6"),
                 #"reason_7": st.session_state.survey["responses"][text_id].get("reason_7"),
                 "reason_8": st.session_state.survey["responses"][text_id].get("reason_8"),
-                #"reason_9": st.session_state.survey["responses"][text_id].get("reason_9"),
+                "reason_9": st.session_state.survey["responses"][text_id].get("reason_9"),
                 "reason_10": st.session_state.survey["responses"][text_id].get("reason_10"),
-                #"reason_11": st.session_state.survey["responses"][text_id].get("reason_11"),
+                "reason_11": st.session_state.survey["responses"][text_id].get("reason_11"),
                 "reason_12": st.session_state.survey["responses"][text_id].get("reason_12"),
-                "attention_check": st.session_state.survey["responses"][text_id].get("attention_check"),
-                "reason_14": st.session_state.survey["responses"][text_id].get("reason_14"),
-                #"plausible_emotions": st.session_state.survey["responses"][text_id].get("plausible_emotions"),
-                #"reason": reason,
+                "reason": reason,
                 "ambiguity": ambiguity,
-                "confidence": confidence
-                #"other_info": other_info,
+                "other_info": other_info,
             }):
                 st.rerun()
                 return
@@ -862,55 +831,52 @@ def page_loop():
 
 def page_demographics():
 
-    _, col, _ = st.columns([1, 4, 1])
-    with col:
+    st.title("About You")
 
-        st.title("About You")
+    age = st.text_input(_label_for_required("Age", _should_mark_missing("age", st.session_state.get("age"))), key="age")
 
-        age = st.text_input(_label_for_required("Age", _should_mark_missing("age", st.session_state.get("age"))), key="age")
+    gender = st.radio(
+        _label_for_required(
+            "With which gender do you identify?",
+            _should_mark_missing("gender", st.session_state.get("gender"))
+        ),
+        ["Woman", "Man", "Gender Variant / Non-Conforming / Non-binary"],
+        key="gender",
+        index=None
+    )
 
-        gender = st.radio(
-            _label_for_required(
-                "With which gender do you identify?",
-                _should_mark_missing("gender", st.session_state.get("gender"))
-            ),
-            ["Woman", "Man", "Gender Variant / Non-Conforming / Non-binary"],
-            key="gender",
+    education = st.radio(
+        _label_for_required(
+            "What is the highest level of education you completed?",
+            _should_mark_missing("education", st.session_state.get("education"))
+        ),
+        [
+            "No formal qualification", 
+            "Secondary Education", 
+            "High School", 
+            "Undegraduate degree (BA/BSc/other)", 
+            "Graduate degree (MA/MSc/MPhil/other)", 
+            "Doctorate degree (PhD/other)"],
+            key="education",
             index=None
-        )
+        
+    )
 
-        education = st.radio(
-            _label_for_required(
-                "What is the highest level of education you completed?",
-                _should_mark_missing("education", st.session_state.get("education"))
-            ),
-            [
-                "No formal qualification",
-                "Secondary Education",
-                "High School",
-                "Undegraduate degree (BA/BSc/other)",
-                "Graduate degree (MA/MSc/MPhil/other)",
-                "Doctorate degree (PhD/other)"],
-                key="education",
-                index=None
+    if st.button("Continue"):
 
-        )
+        if not require({"age": age, "gender": gender, "education": education}):
+            st.rerun()
+            return
 
-        if st.button("Continue"):
+        st.session_state.survey["responses"]["age"] = age
+        st.session_state.survey["responses"]["gender"] = gender
+        st.session_state.survey["responses"]["education"] = education
 
-            if not require({"age": age, "gender": gender, "education": education}):
-                st.rerun()
-                return
+        save_survey()
 
-            st.session_state.survey["responses"]["age"] = age
-            st.session_state.survey["responses"]["gender"] = gender
-            st.session_state.survey["responses"]["education"] = education
+        go("feedback")
 
-            save_survey()
-
-            go("feedback")
-
-        render_validation_warning()
+    render_validation_warning()
 
 # --------------------------------
 # PAGE: FEEDBACK
@@ -918,32 +884,29 @@ def page_demographics():
 
 def page_feedback():
 
-    _, col, _ = st.columns([1, 4, 1])
-    with col:
+    st.title("Feedback")
 
-        st.title("Feedback")
+    fb = st.text_area("Please help us improve by sharing any feedback you have about the survey. For example, were there any questions that were unclear to you? Was there anything that was difficult to understand? Do you have any suggestions for improvement?")
 
-        fb = st.text_area("Please help us improve by sharing any feedback you have about the survey. For example, were there any questions that were unclear to you? Was there anything that was difficult to understand? Do you have any suggestions for improvement?")
+    import random
+    if "captcha_nums" not in st.session_state:
+        st.session_state.captcha_nums = (random.randint(1, 9), random.randint(1, 9))
+    a, b = st.session_state.captcha_nums
+    captcha_answer = st.text_input(f"Anti-spam check: what is {a} + {b}?")
 
-        import random
-        if "captcha_nums" not in st.session_state:
-            st.session_state.captcha_nums = (random.randint(1, 9), random.randint(1, 9))
-        a, b = st.session_state.captcha_nums
-        captcha_answer = st.text_input(f"Anti-spam check: what is {a} + {b}?")
+    if st.button("Finish"):
 
-        if st.button("Finish"):
+        if captcha_answer.strip() != str(a + b):
+            st.error("Incorrect answer to the anti-spam check. Please try again.")
+            return
 
-            if captcha_answer.strip() != str(a + b):
-                st.error("Incorrect answer to the anti-spam check. Please try again.")
-                return
+        st.session_state.survey["feedback"] = fb
+        st.session_state.survey["end_time"] = str(datetime.now())
+        st.session_state.survey["complete"] = True
 
-            st.session_state.survey["feedback"] = fb
-            st.session_state.survey["end_time"] = str(datetime.now())
-            st.session_state.survey["complete"] = True
+        save_survey()
 
-            save_survey()
-
-            go("end")
+        go("end")
 
 # --------------------------------
 # PAGE: END
@@ -951,15 +914,12 @@ def page_feedback():
 
 def page_end():
 
-    _, col, _ = st.columns([1, 4, 1])
-    with col:
+    st.success("Thank you for participating!")
 
-        st.success("Thank you for participating!")
-
-        st.link_button(
-            "Return to Prolific",
-            "https://app.prolific.com/submissions/complete?cc=C16QGZDS"
-        )
+    st.link_button(
+        "Return to Prolific",
+        "https://app.prolific.com/submissions/complete?cc=CWKCE4LK"
+    )
 
 # --------------------------------
 # ROUTER
