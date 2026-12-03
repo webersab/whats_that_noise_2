@@ -1,5 +1,6 @@
 /.DS_Store
 /.conda
+/.streamlit/secrets.toml
 /250_lowest_inter_annotator_with_gold_labels_stereotypes.csv
 /__pycache__
 /ba6jg5@nlproc-i92842

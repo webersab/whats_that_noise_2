@@ -2,15 +2,25 @@
 
 Run: streamlit run decision_tree.py
 Labels are appended to decision_tree_labels.csv.
+
+To enable researcher downloads, set a strong `download_password` in Streamlit
+Community Cloud app settings > Secrets (or in .streamlit/secrets.toml locally):
+    download_password = "your-long-random-password"
+Never commit the secrets file. The sidebar download contains all annotations.
+The password is not a substitute for access controls or durable storage; the
+local CSV can disappear when the hosted app is restarted or redeployed. Treat
+download links as sensitive: possession of a link may grant access.
 """
 import ast
 import csv
+import hmac
 import html
 import os
 import shutil
 
 import pandas as pd
 import streamlit as st
+from streamlit.errors import StreamlitSecretNotFoundError
 
 if tuple(int(p) for p in st.__version__.split(".")[:2]) < (1, 51):
     st.error(f"This app needs Streamlit >= 1.51 (found {st.__version__}). "
@@ -93,6 +103,36 @@ def labeled_ids():
     if not os.path.exists(OUT):
         return set()
     return set(pd.read_csv(OUT)["Index"].astype(int))
+
+
+def download_labels():
+    with st.sidebar.expander("Researcher: download annotations"):
+        try:
+            password = st.secrets.get("download_password")
+        except StreamlitSecretNotFoundError:
+            password = None
+        if not isinstance(password, str) or not password:
+            st.info("Downloads are disabled. Configure download_password in Streamlit secrets.")
+            return
+        entered = st.text_input("Download password", type="password", key="download_password_input")
+        if not entered:
+            return
+        if not hmac.compare_digest(entered.encode("utf-8"), password.encode("utf-8")):
+            st.error("Incorrect download password.")
+            return
+        try:
+            with open(OUT, "rb") as file:
+                data = file.read()
+        except FileNotFoundError:
+            st.info("No annotations have been saved yet.")
+            return
+        except OSError as exc:
+            st.error(f"Could not read the annotation file: {exc}")
+            return
+        st.caption("Refresh before downloading to include the latest annotations.")
+        st.button("Refresh download")
+        st.download_button("Download annotations CSV", data=data, file_name=os.path.basename(OUT),
+                           mime="text/csv", on_click="ignore")
 
 
 ID_COLUMNS = ["annotator", "Index", "text_id", "hidden_emo_text", "candidate_emotions"]
@@ -356,6 +396,7 @@ def main():
     df = load(DATA, MAX_TEXTS, tuple(ONLY_IDS) if ONLY_IDS is not None else None,
               RANDOM_SAMPLE, RANDOM_SEED)
     annotator = st.sidebar.text_input("Annotator ID", "annotator_1")
+    download_labels()
     if "pos" not in st.session_state:
         reset(df)
     st.sidebar.write(f"Labeled: {len(labeled_ids())} / {len(df)}")
