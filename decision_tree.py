@@ -12,10 +12,41 @@ import shutil
 import pandas as pd
 import streamlit as st
 
-DATA = "dataset/Crowdenvent/low_agreement_texts_manually_labeled_updated.csv"
+if tuple(int(p) for p in st.__version__.split(".")[:2]) < (1, 51):
+    st.error(f"This app needs Streamlit >= 1.51 (found {st.__version__}). "
+             "Upgrade with: pip install -U streamlit")
+    st.stop()
+
+# ============================== SETTINGS: EDIT THIS BLOCK ==============================
+# 1) Input file: any CSV (the full files or a subset you saved yourself).
+#DATA = "dataset/Crowdenvent/low_agreement_texts_manually_labeled_updated.csv"
+DATA = "dataset/GoEmotions/goemotions_final_subset_with_text_id.csv"
+
+# 2) Output file for the labels. Use a different file per input file so labels don't get mixed up.
 OUT = "decision_tree_labels.csv"
+# OUT = "decision_tree_labels_goemotions.csv"
+
+# 3) Column names in the input file. Defaults match the two files above, so you only need to
+#    change these for a differently structured file.
+#    TEXT_COL: shown text | CANDIDATES_COL: list of candidate emotions, e.g. "['joy', 'anger']"
+#    ID_COL: unique id per row (used to remember which texts are done)
+COLUMN_SETS = [  # the first set whose columns all exist in the file is used
+    {"TEXT_COL": "hidden_emo_text", "CANDIDATES_COL": "candidate_emotions", "ID_COL": "Index"},
+    {"TEXT_COL": "text", "CANDIDATES_COL": "emotion_labels", "ID_COL": "text_id"},
+]
+
+# 4) Optional subsets (None = use everything). Applied after loading the input file.
+MAX_TEXTS = None        # e.g. 50 -> only the first 50 texts
+ONLY_IDS = None         # e.g. [834, 1393, 1661] -> only rows whose ID_COL value is in this list
+RANDOM_SAMPLE = 10    # e.g. 100 -> random sample of 100 texts (applied after ONLY_IDS, before MAX_TEXTS)
+RANDOM_SEED = 42        # keep fixed so the same sample is drawn on every restart; change for a new sample
+# =======================================================================================
 
 KINDS = ["Information", "Noise"]
+KIND_HELP = {
+    "Information": "Predominantly: Different emotion interpretation of the **same event**",
+    "Noise": "Predominantly:  \nData Quality, Label Quality, Annotator Error",
+}
 PLAUSIBLE = ["Yes", "No"]
 MISSES = ["Yes", "No"]
 ERROR = "Annotator Error"
@@ -35,9 +66,27 @@ ALL_CATEGORIES = {c: l for d in CATEGORIES.values() for c, l in d.items()}
 
 
 @st.cache_data
-def load():
-    df = pd.read_csv(DATA)
-    return df.drop_duplicates("Index").reset_index(drop=True)
+def load(path, max_texts, only_ids, random_sample, random_seed):
+    df = pd.read_csv(path)
+    for cols in COLUMN_SETS:
+        if all(c in df.columns for c in cols.values()):
+            break
+    else:
+        raise ValueError(f"{path} has none of the expected column sets {COLUMN_SETS}; edit COLUMN_SETS.")
+    df = df.drop_duplicates(cols["ID_COL"]).reset_index(drop=True)
+    if only_ids is not None:
+        df = df[df[cols["ID_COL"]].isin(only_ids)].reset_index(drop=True)
+    if random_sample is not None:
+        df = df.sample(n=min(random_sample, len(df)), random_state=random_seed).reset_index(drop=True)
+    if max_texts is not None:
+        df = df.head(max_texts)
+    # normalise to the names used by the rest of the app and the output CSV
+    df["Index"] = df[cols["ID_COL"]]
+    df["hidden_emo_text"] = df[cols["TEXT_COL"]]
+    df["candidate_emotions"] = df[cols["CANDIDATES_COL"]]
+    if "text_id" not in df.columns:
+        df["text_id"] = df["Index"]
+    return df
 
 
 def labeled_ids():
@@ -49,7 +98,7 @@ def labeled_ids():
 ID_COLUMNS = ["annotator", "Index", "text_id", "hidden_emo_text", "candidate_emotions"]
 FLAG_COLUMNS = (["information", "noise", "either_emotion_plausible", "text_misses_information", ERROR]
                 + [c for c in ALL_CATEGORIES] + [leaf for ls in ALL_CATEGORIES.values() for leaf in ls])
-COLUMNS = ID_COLUMNS + FLAG_COLUMNS
+COLUMNS = ID_COLUMNS + FLAG_COLUMNS + ["difficulty", "comment"]
 
 
 def flags(kind, plausible, misses, cats, leaves):
@@ -73,13 +122,21 @@ def migrate_old_labels():
     with open(OUT, newline="") as f:
         reader = csv.DictReader(f)
         header, rows = reader.fieldnames or [], list(reader)
-    if not rows or "information" in header:
+    if not rows or header == COLUMNS:
         return
-    shutil.copy(OUT, OUT.replace(".csv", "_old_format.csv"))
+    backup, n = OUT.replace(".csv", "_old_format.csv"), 1
+    while os.path.exists(backup):
+        n += 1
+        backup = OUT.replace(".csv", f"_old_format_{n}.csv")
+    shutil.copy(OUT, backup)
+    legacy = "information" not in header
     with open(OUT, "w", newline="") as f:
-        w = csv.DictWriter(f, COLUMNS)
+        w = csv.DictWriter(f, COLUMNS, restval="")
         w.writeheader()
         for r in rows:
+            if not legacy:  # only new columns are missing
+                w.writerow(r)
+                continue
             split = lambda k: [x for x in (r.get(k) or "").split(";") if x]
             out = {k: r.get(k, "") for k in ID_COLUMNS}
             out.update(flags(r.get("information_or_noise") or None, r.get("plausible") or None,
@@ -89,12 +146,13 @@ def migrate_old_labels():
             w.writerow(out)
 
 
-def save(row, annotator, st_):
+def save(row, annotator, st_, difficulty, comment):
     migrate_old_labels()
     new = not os.path.exists(OUT)
     out = {"annotator": annotator, "Index": row["Index"], "text_id": row["text_id"],
            "hidden_emo_text": row["hidden_emo_text"], "candidate_emotions": row["candidate_emotions"]}
     out.update(flags(st_["kind"], st_["plausible"], st_["misses"], st_["cats"], st_["leaves"]))
+    out.update(difficulty=difficulty, comment=comment.strip())
     with open(OUT, "a", newline="") as f:
         w = csv.DictWriter(f, COLUMNS)
         if new:
@@ -117,9 +175,9 @@ def reset(df, skip=False):
     st.session_state.sel = {"kind": None, "plausible": None, "misses": None, "cats": [], "leaves": []}
 
 
-def on_kind():
+def on_kind(value):
     sel = st.session_state.sel
-    sel["kind"] = st.session_state[f"kind-{st.session_state.text_no}"]
+    sel["kind"] = None if sel["kind"] == value else value
     keep_identity = sel["kind"] == "Information"
     drop_identity = sel["kind"] == "Noise"
     if keep_identity:
@@ -295,7 +353,8 @@ def on_pick():
 
 def main():
     st.set_page_config(page_title="Decision tree labeling", layout="wide")
-    df = load()
+    df = load(DATA, MAX_TEXTS, tuple(ONLY_IDS) if ONLY_IDS is not None else None,
+              RANDOM_SAMPLE, RANDOM_SEED)
     annotator = st.sidebar.text_input("Annotator ID", "annotator_1")
     if "pos" not in st.session_state:
         reset(df)
@@ -317,19 +376,32 @@ def main():
     st.divider()
 
     st.markdown("**Is this information or noise?**")
-    st.segmented_control("Is this information or noise?", KINDS, key=f"kind-{st.session_state.text_no}",
-                         on_change=on_kind, label_visibility="collapsed")
+    cols = st.columns([2.2, 0.4, 2.2, 0.4, 4], vertical_alignment="center")
+    for (col, help_col), kind in zip([(cols[0], cols[1]), (cols[2], cols[3])], KINDS):
+        col.button(kind, key=f"kind-{kind}", use_container_width=True, on_click=on_kind, args=(kind,),
+                   type="primary" if st.session_state.sel["kind"] == kind else "secondary")
+        help_col.markdown("&nbsp;", help=KIND_HELP[kind])
     sel = st.session_state.sel
     error = sel["plausible"] == "No"
     tree_component(data=tree_html(sel), key="tree", on_picked_change=on_pick)
 
     st.divider()
-    ready = sel["kind"] is not None and (error or bool(sel["leaves"]))
+    n = st.session_state.text_no
+    st.markdown("**How difficult was it to label this text?**")
+    left, mid, right = st.columns([1.2, 3, 1.2], vertical_alignment="center")
+    left.markdown("<div style='text-align:right'>very easy</div>", unsafe_allow_html=True)
+    with mid:
+        difficulty = st.segmented_control("Difficulty", [1, 2, 3, 4, 5], key=f"difficulty-{n}",
+                                          label_visibility="collapsed", width="stretch")
+    right.markdown("very difficult")
+    comment = st.text_area("Comment (optional)", key=f"comment-{n}")
+    ready = (sel["kind"] is not None and (error or bool(sel["leaves"]))
+             and difficulty is not None)
     left, right = st.columns(2)
     if left.button("Save & next", type="primary", disabled=not ready, use_container_width=True):
         if error:
             sel["leaves"] = [ERROR]
-        save(row, annotator, sel)
+        save(row, annotator, sel, difficulty, comment)
         reset(df)
         st.rerun()
     if right.button("Skip text", use_container_width=True):
