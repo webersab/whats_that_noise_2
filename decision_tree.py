@@ -48,7 +48,7 @@ COLUMN_SETS = [  # the first set whose columns all exist in the file is used
 # 4) Optional subsets (None = use everything). Applied after loading the input file.
 MAX_TEXTS = None        # e.g. 50 -> only the first 50 texts
 ONLY_IDS = None         # e.g. [834, 1393, 1661] -> only rows whose ID_COL value is in this list
-RANDOM_SAMPLE = 10    # e.g. 100 -> random sample of 100 texts (applied after ONLY_IDS, before MAX_TEXTS)
+RANDOM_SAMPLE = 100    # e.g. 100 -> random sample of 100 texts (applied after ONLY_IDS, before MAX_TEXTS)
 RANDOM_SEED = 42        # keep fixed so the same sample is drawn on every restart; change for a new sample
 # =======================================================================================
 
