@@ -49,7 +49,7 @@ COLUMN_SETS = [  # the first set whose columns all exist in the file is used
 MAX_TEXTS = None        # e.g. 50 -> only the first 50 texts
 ONLY_IDS = None         # e.g. [834, 1393, 1661] -> only rows whose ID_COL value is in this list
 RANDOM_SAMPLE = 100    # e.g. 100 -> random sample of 100 texts (applied after ONLY_IDS, before MAX_TEXTS)
-RANDOM_SEED = 42        # keep fixed so the same sample is drawn on every restart; change for a new sample
+RANDOM_SEED = 43        # keep fixed so the same sample is drawn on every restart; change for a new sample
 # =======================================================================================
 
 KINDS = ["Information", "Noise"]
@@ -73,6 +73,36 @@ CATEGORIES = {
     },
 }
 ALL_CATEGORIES = {c: l for d in CATEGORIES.values() for c, l in d.items()}
+
+
+def infer_kind(sel):
+    """Infer kind based on selected category or leaf.
+    Information: when Annotator Identity category or its leaves are selected
+    Noise: when any other category/leaf is selected or when plausible == "No"
+    """
+    if IDENTITY in sel["cats"]:
+        return "Information"
+    elif any(leaf in ALL_CATEGORIES[IDENTITY] for leaf in sel["leaves"]):
+        return "Information"
+    elif sel["plausible"] == "No" or sel["cats"] or sel["leaves"]:
+        return "Noise"
+    return None
+
+
+def validate_selection_on_path_change(sel):
+    """Ensure selections remain valid when the path changes (inferred kind changes)."""
+    kind = infer_kind(sel)
+    if kind == "Information":
+        # only the Yes -> Yes -> Annotator Identity path stays valid
+        if sel["plausible"] == "No":
+            sel["plausible"] = None
+        if sel["misses"] == "No" or sel["plausible"] is None:
+            sel["misses"] = None
+        sel["cats"] = [c for c in sel["cats"] if c == IDENTITY] if sel["misses"] else []
+        sel["leaves"] = [x for x in sel["leaves"] if x in ALL_CATEGORIES[IDENTITY]] if sel["cats"] else []
+    elif kind == "Noise":
+        sel["cats"] = [c for c in sel["cats"] if c != IDENTITY]
+        sel["leaves"] = [x for x in sel["leaves"] if x not in ALL_CATEGORIES[IDENTITY]]
 
 
 @st.cache_data
@@ -141,8 +171,16 @@ FLAG_COLUMNS = (["information", "noise", "either_emotion_plausible", "text_misse
 COLUMNS = ID_COLUMNS + FLAG_COLUMNS + ["difficulty", "comment"]
 
 
-def flags(kind, plausible, misses, cats, leaves):
-    """0/1 value per flag column; kind/plausible/misses may be None (unanswered -> 0)."""
+def flags(plausible, misses, cats, leaves):
+    """0/1 value per flag column; plausible/misses may be None (unanswered -> 0).
+    Infer information/noise from selected category/leaves:
+    Information: when Annotator Identity category or its leaves are selected
+    Noise: when any other category/leaf is selected or when plausible == "No"
+    """
+    # Create temp sel dict to use infer_kind function
+    temp_sel = {"cats": list(cats), "leaves": list(leaves), "plausible": plausible}
+    kind = infer_kind(temp_sel)
+    
     f = dict.fromkeys(FLAG_COLUMNS, 0)
     f["information"] = int(kind == "Information")
     f["noise"] = int(kind == "Noise")
@@ -179,9 +217,10 @@ def migrate_old_labels():
                 continue
             split = lambda k: [x for x in (r.get(k) or "").split(";") if x]
             out = {k: r.get(k, "") for k in ID_COLUMNS}
-            out.update(flags(r.get("information_or_noise") or None, r.get("plausible") or None,
-                             r.get("misses_information") or None, split("categories"), split("labels")))
-            if not r.get("information_or_noise"):
+            # plausible value determines information/noise
+            plausible = r.get("plausible")
+            out.update(flags(plausible, r.get("misses_information") or None, split("categories"), split("labels")))
+            if not plausible:
                 out["information"] = out["noise"] = ""  # not asked back then
             w.writerow(out)
 
@@ -191,7 +230,7 @@ def save(row, annotator, st_, difficulty, comment):
     new = not os.path.exists(OUT)
     out = {"annotator": annotator, "Index": row["Index"], "text_id": row["text_id"],
            "hidden_emo_text": row["hidden_emo_text"], "candidate_emotions": row["candidate_emotions"]}
-    out.update(flags(st_["kind"], st_["plausible"], st_["misses"], st_["cats"], st_["leaves"]))
+    out.update(flags(st_["plausible"], st_["misses"], st_["cats"], st_["leaves"]))
     out.update(difficulty=difficulty, comment=comment.strip())
     with open(OUT, "a", newline="") as f:
         w = csv.DictWriter(f, COLUMNS)
@@ -212,25 +251,7 @@ def reset(df, skip=False):
         fresh = todo
     st.session_state.pos = fresh[0] if fresh else None
     st.session_state.text_no = st.session_state.get("text_no", 0) + 1
-    st.session_state.sel = {"kind": None, "plausible": None, "misses": None, "cats": [], "leaves": []}
-
-
-def on_kind(value):
-    sel = st.session_state.sel
-    sel["kind"] = None if sel["kind"] == value else value
-    keep_identity = sel["kind"] == "Information"
-    drop_identity = sel["kind"] == "Noise"
-    if keep_identity:
-        # only the Yes -> Yes -> Annotator Identity path stays valid
-        if sel["plausible"] == "No":
-            sel["plausible"] = None
-        if sel["misses"] == "No" or sel["plausible"] is None:
-            sel["misses"] = None
-        sel["cats"] = [c for c in sel["cats"] if c == IDENTITY] if sel["misses"] else []
-        sel["leaves"] = [x for x in sel["leaves"] if x in ALL_CATEGORIES[IDENTITY]] if sel["cats"] else []
-    elif drop_identity:
-        sel["cats"] = [c for c in sel["cats"] if c != IDENTITY]
-        sel["leaves"] = [x for x in sel["leaves"] if x not in ALL_CATEGORIES[IDENTITY]]
+    st.session_state.sel = {"plausible": None, "misses": None, "cats": [], "leaves": []}
 
 
 def pick(field, value):
@@ -238,6 +259,7 @@ def pick(field, value):
     sel[field] = None if sel[field] == value else value
     if field == "plausible":
         sel["misses"], sel["cats"], sel["leaves"] = None, [], []
+        validate_selection_on_path_change(sel)
     elif field == "misses":
         sel["cats"], sel["leaves"] = [], []
 
@@ -286,9 +308,10 @@ def edges():
 
 def tree_html(sel):
     """Return the diagram HTML. State per node: selected / off (unreachable)."""
+    kind = infer_kind(sel)
     error = sel["plausible"] == "No"
     identity = IDENTITY in sel["cats"]
-    info, noise = sel["kind"] == "Information", sel["kind"] == "Noise"
+    info, noise = kind == "Information", kind == "Noise"
     state = {"plaus": ("on", True), "err": ("sel" if error else "off", False)}
     state["misses"] = ("off" if sel["plausible"] != "Yes" else "on", True)
     for v in PLAUSIBLE:
@@ -403,6 +426,61 @@ def main():
     if st.session_state.pos is None:
         st.success("All texts labeled.")
         return
+    
+    st.markdown("## Why do annotators disagree?")
+    st.divider()
+    
+    with st.expander("📋 Annotation Instructions"):
+        st.markdown("""
+### Why do annotators disagree?
+
+Read the text and the emotion labels. Each label stands for one emotion that at least one annotator chose. The order in which the labels are displayed is random. Labels were assigned by the annotators for the **emotion expressed in the text**. They are **not** for consequences of the described event, reactions to the described event or emotions that the author might have felt before or after.
+
+### Definitions
+
+**Information:** Predominantly different interpretation of the same event.
+
+**Noise:** Predominantly other sources, like label ambiguity, text ambiguity, references, annotator error
+
+**Similar Labels:** Emotions have a significant overlap. E.g., both emotions are positive or negative or one emotion is a subset of the other (pride and joy, shame and sadness).
+
+**At the same time:** Some emotions rarely occur by themselves. Surprise is often either positive or negative, e.g. joy+surprise and sadness+surprise
+
+### Edge Case Examples
+
+**Text:** `"This isn't the guy who built the railroads here."` 
+**Emotions:** `curiosity, disapproval, neutral`  
+<span style='color: #2d7a3e; font-weight: bold;'>✓ Correct Label:</span> Reference to unknown entity  
+<span style='color: #c41e3a; font-weight: bold;'>✗ Wrong Label:</span> Information  
+**Explanation:** We do not know what railroads refer to. When a word is not understandable and the understanding makes a difference for the emotional content this is "Reference". Only when the text itself is understandable, but a personal judgement of the text leads to different emotions, then it is "Information".
+
+---
+
+**Text:** `"Please boycott them! I would like shorter queques."` 
+**Emotions:** `anger, embarrassment, gratitude, loss`  
+<span style='color: #2d7a3e; font-weight: bold;'>✓ Correct Label:</span> Missing Label  
+<span style='color: #c41e3a; font-weight: bold;'>✗ Wrong Label:</span> Information  
+**Explanation:** Humorous intent, sarcasm or jokes of any kind are not covered by the emotion label sets of GoEmotion and CrowdENvent. This is why we annotate missing label whenever something is a joke
+
+---
+
+**Text:** `"I am appalled by what they did"` 
+**Emotions:** `shame, sadness, guilt`  
+<span style='color: #2d7a3e; font-weight: bold;'>✓ Correct Label:</span> Labels similar, at the same time  
+<span style='color: #c41e3a; font-weight: bold;'>✗ Wrong Label:</span> Reference to unknown entity  
+**Explanation:** There is a reference to some unknown event, but this does not impact the emotional interpretation of the text. The text can be understood as expressing negative emotions even without knowing what exactly the author refers to. This means the disagreement is not caused by the reference, but by the similar labels sadness and shame. We only label "Reference" when the reference is necessary to make a decision about the emotional meaning.
+
+---
+
+**Text:** `"Speaking at my nan's funeral"` 
+**Emotions:** `sadness, pride`  
+<span style='color: #2d7a3e; font-weight: bold;'>✓ Correct label:</span> Topic vs. event, at the same time  
+<span style='color: #c41e3a; font-weight: bold;'>✗ Wrong label:</span> one after another  
+**Explanation:** The overall topic of death and funeral is sad, but the event itself, i.e. taking an important role in a family event can be associated with pride. This is not a chain of events where the first one is sad and the other one is associated with pride.
+        """, unsafe_allow_html=True)
+    
+    st.divider()
+
     row = df.loc[st.session_state.pos]
 
     try:
@@ -416,12 +494,6 @@ def main():
     )
     st.divider()
 
-    st.markdown("**Is this information or noise?**")
-    cols = st.columns([2.2, 0.4, 2.2, 0.4, 4], vertical_alignment="center")
-    for (col, help_col), kind in zip([(cols[0], cols[1]), (cols[2], cols[3])], KINDS):
-        col.button(kind, key=f"kind-{kind}", use_container_width=True, on_click=on_kind, args=(kind,),
-                   type="primary" if st.session_state.sel["kind"] == kind else "secondary")
-        help_col.markdown("&nbsp;", help=KIND_HELP[kind])
     sel = st.session_state.sel
     error = sel["plausible"] == "No"
     tree_component(data=tree_html(sel), key="tree", on_picked_change=on_pick)
@@ -436,8 +508,7 @@ def main():
                                           label_visibility="collapsed", width="stretch")
     right.markdown("very difficult")
     comment = st.text_area("Comment (optional)", key=f"comment-{n}")
-    ready = (sel["kind"] is not None and (error or bool(sel["leaves"]))
-             and difficulty is not None)
+    ready = (error or bool(sel["leaves"])) and difficulty is not None
     left, right = st.columns(2)
     if left.button("Save & next", type="primary", disabled=not ready, use_container_width=True):
         if error:
