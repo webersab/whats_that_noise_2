@@ -33,7 +33,7 @@ DATA = "app_data/low_agreement_texts_manually_labeled_updated.csv"
 #DATA = "app_data/goemotions_final_subset_with_text_id.csv"
 
 # 2) Output file for the labels. Use a different file per input file so labels don't get mixed up.
-OUT = "decision_tree_labels.csv"
+OUT = "decision_tree_labels_new.csv"
 # OUT = "decision_tree_labels_goemotions.csv"
 
 # 3) Column names in the input file. Defaults match the two files above, so you only need to
