@@ -29,8 +29,8 @@ if tuple(int(p) for p in st.__version__.split(".")[:2]) < (1, 51):
 
 # ============================== SETTINGS: EDIT THIS BLOCK ==============================
 # 1) Input file: any CSV (the full files or a subset you saved yourself).
-#DATA = "app_data/low_agreement_texts_manually_labeled_updated.csv"
-DATA = "app_data/goemotions_final_subset_with_text_id.csv"
+DATA = "app_data/low_agreement_texts_manually_labeled_updated.csv"
+#DATA = "app_data/goemotions_final_subset_with_text_id.csv"
 
 # 2) Output file for the labels. Use a different file per input file so labels don't get mixed up.
 OUT = "decision_tree_labels.csv"
